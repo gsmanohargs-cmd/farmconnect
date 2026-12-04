@@ -1,0 +1,3588 @@
+﻿
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FarmConnect – Direct Farm-to-Buyer Marketplace</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<style>
+:root{--g:#2f6b3a;--g2:#e8f3e6;--e:#8a6a3b;--bg:#fafaf6;--t:#1d2a1f;--m:#6b756c;--l:#e2e6dc}
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,system-ui,sans-serif;background:var(--bg);color:var(--t)}
+a{color:inherit;text-decoration:none}
+nav{display:flex;align-items:center;gap:18px;padding:14px 5vw;background:#fff;border-bottom:1px solid var(--l);position:sticky;top:0;z-index:999;flex-wrap:wrap}
+nav .logo{font-weight:800;font-size:20px;color:var(--g);margin-right:auto}
+nav a:hover{color:var(--g)}
+.btn{background:var(--g);color:#fff;border:0;padding:10px 18px;border-radius:10px;font-weight:600;cursor:pointer;display:inline-block;font-size:14px}
+.btn:hover{opacity:.9}
+.btn.alt{background:#fff;color:var(--g);border:1.5px solid var(--g)}
+.btn.sm{padding:6px 12px;font-size:13px}
+.btn.red{background:#b3402f}
+.hero{padding:90px 5vw;background:linear-gradient(135deg,#e8f3e6,#f6efdf);text-align:center}
+.hero h1{font-size:clamp(34px,6vw,60px);margin:0 0 12px;color:#1f4a2a}
+.hero p{font-size:19px;color:var(--m);margin:0 0 26px}
+.wrap{padding:36px 5vw;max-width:1200px;margin:auto}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:18px}
+.card,.box{background:#fff;border:1px solid var(--l);border-radius:14px;overflow:hidden;transition:.2s}
+a.card:hover{transform:translateY(-3px);box-shadow:0 8px 20px #0001}
+.box{padding:20px;margin-bottom:16px}
+.img{height:150px;background:var(--g2);display:flex;align-items:center;justify-content:center;font-size:56px}
+.img img{width:100%;height:100%;object-fit:cover}
+.pad{padding:14px}
+.muted{color:var(--m);font-size:13px;margin:4px 0}
+.row{display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap}
+.card .row{justify-content:space-between}
+.price{font-weight:700;color:var(--g)}
+.tag{font-size:12px;padding:3px 9px;border-radius:20px;background:var(--g2);color:var(--g)}
+.tag.no{background:#fbe4e0;color:#b3402f}
+input,select,textarea{width:100%;padding:10px 12px;border:1px solid #cfd6cb;border-radius:9px;font:inherit;margin:4px 0 10px;background:#fff}
+label{font-size:13px;font-weight:600}
+.form{max-width:440px;margin:40px auto}
+
+/* FARMER AND BUYER LOGIN PORTALS */
+
+.portal-wrap{
+    max-width:950px;
+    margin:45px auto;
+    padding:20px;
+}
+
+.portal-heading{
+    text-align:center;
+    margin-bottom:35px;
+}
+
+.portal-heading h1{
+    color:var(--g);
+    font-size:clamp(28px,4vw,40px);
+    margin-bottom:10px;
+}
+
+.portal-grid{
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:25px;
+}
+
+.portal-card{
+    background:#fff;
+    border:1px solid var(--l);
+    border-radius:18px;
+    padding:35px 25px;
+    text-align:center;
+    transition:.2s;
+}
+
+.portal-card:hover{
+    transform:translateY(-5px);
+    box-shadow:0 10px 25px #0001;
+    border-color:var(--g);
+}
+
+.portal-icon{
+    font-size:65px;
+    margin-bottom:15px;
+}
+
+.portal-card h2{
+    color:var(--g);
+    margin-bottom:10px;
+}
+
+.portal-card p{
+    color:var(--m);
+    line-height:1.6;
+    min-height:65px;
+}
+
+.portal-card .btn{
+    width:100%;
+    margin-top:12px;
+}
+
+.portal-register{
+    display:block;
+    margin-top:18px;
+    font-size:13px;
+    color:var(--g);
+    text-decoration:underline;
+}
+
+@media(max-width:650px){
+    .portal-grid{
+        grid-template-columns:1fr;
+    }
+
+    .portal-card{
+        padding:25px 20px;
+    }
+}
+
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:0 12px}
+.three{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px}
+.stat{font-size:28px;font-weight:800;color:var(--g)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+td,th{padding:9px 6px;border-bottom:1px solid var(--l);text-align:left}
+#map{height:480px;border-radius:14px;border:1px solid var(--l)}
+#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#1d2a1f;color:#fff;padding:10px 18px;border-radius:10px;opacity:0;transition:.3s;z-index:9999}
+.chat{height:340px;overflow:auto;background:#fff;border:1px solid var(--l);border-radius:12px;padding:12px;margin-bottom:10px}
+.msg{padding:8px 12px;border-radius:10px;margin:6px 0;max-width:85%;white-space:pre-wrap}
+.me{background:var(--g);color:#fff;margin-left:auto}
+.bot{background:var(--g2)}
+footer{background:#1f4a2a;color:#cfe3cf;padding:30px 5vw;margin-top:40px;font-size:14px}
+h2{margin-top:0}
+
+/* =========================
+   PREMIUM FARMCONNECT PRODUCT CARDS
+========================= */
+
+.fc-product-card {
+    display: block;
+    border-radius: 20px;
+    background: #fff;
+    border: 1px solid #e4ecdf;
+    overflow: hidden;
+    transition: transform .3s ease, box-shadow .3s ease;
+}
+
+.fc-product-card:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 18px 35px rgba(35,85,45,.15);
+}
+
+.fc-product-image {
+    height: 205px;
+    position: relative;
+    overflow: hidden;
+    background: #e8f3e6;
+}
+
+.fc-product-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform .5s ease;
+}
+
+.fc-product-card:hover .fc-product-image img {
+    transform: scale(1.08);
+}
+
+.fc-product-fallback {
+    width: 100%;
+    height: 100%;
+    align-items: center;
+    justify-content: center;
+    font-size: 65px;
+}
+
+.fc-product-category {
+    position: absolute;
+    top: 13px;
+    left: 13px;
+    background: white;
+    color: #28613e;
+    padding: 7px 13px;
+    border-radius: 25px;
+    font-size: 11px;
+    font-weight: 800;
+    box-shadow: 0 3px 10px #0001;
+}
+
+.fc-product-content h3 {
+    margin: 0 0 10px;
+    color: #173c2b;
+    font-size: 19px;
+}
+
+.fc-farmer-name {
+    color: #426a4b;
+    font-size: 13px;
+    margin: 8px 0;
+    font-weight: 600;
+}
+
+.fc-product-bottom {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-top: 18px;
+}
+
+.fc-product-price {
+    font-size: 22px;
+    font-weight: 800;
+    color: #286b3c;
+}
+
+.fc-product-card .pad {
+    padding: 18px;
+}
+
+@media(max-width:500px) {
+    .fc-product-image {
+        height: 180px;
+    }
+}
+
+</style>
+</head>
+
+<body>
+<nav id="nav"></nav>
+<main id="app"></main>
+<footer>🌾 FarmConnect — built for the Agriculture &amp; Rural Innovation hackathon. Connecting farmers directly with buyers.</footer>
+<div id="toast"></div>
+
+<script>
+const $=s=>document.querySelector(s),
+e=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+let me=null,tok=localStorage.tok,editing=null;
+
+const EM={
+    Vegetables:'🥬',
+    Fruits:'🍎',
+    Grains:'🌾',
+    Pulses:'🫘',
+    Dairy:'🥛',
+    Spices:'🌶️',
+    Other:'🧺'
+};
+
+const CATS=Object.keys(EM);
+
+const api=async(p,m='GET',b)=>{
+    const r=await fetch('/api'+p,{
+        method:m,
+        headers:{
+            'Content-Type':'application/json',
+            ...(tok?{Authorization:'Bearer '+tok}:{})
+        },
+        body:b?JSON.stringify(b):undefined
+    });
+
+    const d=await r.json().catch(()=>({}));
+
+    if(!r.ok)throw new Error(d.error||'Request failed');
+
+    return d;
+};
+
+const toast=t=>{
+    const x=$('#toast');
+    x.textContent=t;
+    x.style.opacity=1;
+    setTimeout(()=>x.style.opacity=0,2600);
+};
+
+const cart=()=>JSON.parse(localStorage.cart||'[]');
+const setCart=c=>{
+    localStorage.cart=JSON.stringify(c);
+    renderNav();
+};
+
+const loc=()=>JSON.parse(localStorage.loc||'null');
+
+const myLoc=()=>loc()||(me&&me.lat!=null?{lat:me.lat,lng:me.lng}:null);
+
+const getGeo=()=>new Promise((ok,no)=>
+    navigator.geolocation
+    ?navigator.geolocation.getCurrentPosition(p=>{
+        const l={
+            lat:+p.coords.latitude.toFixed(5),
+            lng:+p.coords.longitude.toFixed(5)
+        };
+        localStorage.loc=JSON.stringify(l);
+        ok(l);
+    },()=>no(new Error('Location permission denied')),{timeout:10000})
+    :no(new Error('Geolocation not supported'))
+);
+
+const fd=f=>Object.fromEntries(new FormData(f));
+
+const sub=(id,fn)=>$(id).onsubmit=async ev=>{
+    ev.preventDefault();
+    try{
+        await fn(fd(ev.target),ev.target);
+    }catch(x){
+        toast(x.message);
+    }
+};
+
+
+/* =========================
+   NAVIGATION BAR
+========================= */
+
+
+function renderNav(){
+
+    const n=cart().length;
+
+    $('#nav').innerHTML=`
+        <a class="logo" href="#/">🌱 FarmConnect</a>
+
+        ${me?`
+
+            <a href="#/market">Marketplace</a>
+            <a href="#/prices">🌾 Market Prices</a>
+            <a href="#/map">Map</a>
+            <a href="#/ai">AI Assistant</a>
+
+            ${me.role==='farmer'
+                ?`<a href="#/dash">Dashboard</a>`
+                :`<a href="#/dash">My Orders</a>
+                  <a href="#/cart">Cart (${n})</a>`
+            }
+
+            <a href="#/profile">${e(me.name.split(' ')[0])}</a>
+            <a href="#/" onclick="logout()">Logout</a>
+
+        `:`
+
+            <a href="#/market">Marketplace</a>
+            <a href="#/prices">🌾 Market Prices</a>
+            <a href="#/map">Map</a>
+
+            <a class="btn alt sm" href="#/login/farmer">
+                Farmer Login
+            </a>
+
+            <a class="btn alt sm" href="#/login/buyer">
+                Buyer Login
+            </a>
+
+            <a class="btn sm" href="#/register/farmer">
+                Join as Farmer
+            </a>
+
+            <a class="btn sm" href="#/register/buyer">
+                Join as Buyer
+            </a>
+
+        `}
+    `;
+}
+
+
+function logout(){
+    localStorage.removeItem('tok');
+    tok=me=null;
+    renderNav();
+    location.hash='#/';
+}
+
+
+/* =========================
+   PRODUCT CARD
+========================= */
+
+const PRODUCT_PHOTOS = {
+    Vegetables: 'https://images.unsplash.com/photo-1540420773420-3366772f4999?auto=format&fit=crop&w=900&q=85',
+    Fruits: 'https://images.unsplash.com/photo-1619566636858-adf3ef46400b?auto=format&fit=crop&w=900&q=85',
+    Grains: 'https://images.unsplash.com/photo-1574323347407-f5e1ad6d020b?auto=format&fit=crop&w=900&q=85',
+    Pulses: 'https://images.unsplash.com/photo-1515543904379-3d757a8f4b3f?auto=format&fit=crop&w=900&q=85',
+    Dairy: 'https://images.unsplash.com/photo-1563636619-e9143da7973b?auto=format&fit=crop&w=900&q=85',
+    Spices: 'https://images.unsplash.com/photo-1596040033229-a9821ebd058d?auto=format&fit=crop&w=900&q=85',
+    Other: 'https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=900&q=85'
+};
+
+const card = p => {
+    const photo = p.image || PRODUCT_PHOTOS[p.category] || '';
+
+    return `
+    <a class="card fc-product-card" href="#/product/${p.id}">
+
+        <div class="img fc-product-image">
+
+            ${photo ? `
+                <img
+                    src="${e(photo)}"
+                    alt="${e(p.name)}"
+                    loading="lazy"
+                    onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"
+                >
+            ` : ''}
+
+            <div class="fc-product-fallback"
+                 style="display:${photo ? 'none' : 'flex'}">
+                ${EM[p.category] || '🧺'}
+            </div>
+
+            <span class="fc-product-category">
+                ${e(p.category || 'Fresh Produce')}
+            </span>
+
+        </div>
+
+        <div class="pad fc-product-content">
+
+            <h3>${e(p.name)}</h3>
+
+            <p class="fc-farmer-name">
+                👨‍🌾 ${e(p.farmer_name || 'Local Farmer')}
+            </p>
+
+            <p class="muted">
+                📍 ${e(p.village || '')}
+                ${p.distance != null ? ` · ${p.distance} km` : ''}
+            </p>
+
+            ${p.in_radius === true
+                ? '<span class="tag">✅ Delivers to you</span>'
+                : p.in_radius === false
+                    ? '<span class="tag no">Outside delivery radius</span>'
+                    : ''
+            }
+
+            <div class="fc-product-bottom">
+
+                <div>
+                    <span class="fc-product-price">₹${p.price}</span>
+                    <span class="muted"> / ${e(p.unit)}</span>
+                </div>
+
+                <span class="tag ${p.qty > 0 ? '' : 'no'}">
+                    ${p.qty > 0
+                        ? p.qty + ' ' + e(p.unit) + ' left'
+                        : 'Sold out'
+                    }
+                </span>
+
+            </div>
+
+        </div>
+
+    </a>
+    `;
+};
+const geoBtn=`
+<button type="button" class="btn alt sm"
+onclick="getGeo().then(l=>{
+    document.querySelector('[name=lat]').value=l.lat;
+    document.querySelector('[name=lng]').value=l.lng;
+    toast('Location captured')
+}).catch(x=>toast(x.message))">
+📍 Use my location
+</button>
+`;
+
+const R={};
+
+
+/* =========================
+   HOME PAGE
+========================= */
+
+
+
+R.home = async () => {
+    const ps = await api('/products').catch(() => []);
+
+    return `
+    <style>
+        .fc-home {
+            color: #173c2b;
+            overflow: hidden;
+        }
+
+        .fc-hero {
+            position: relative;
+            padding: 75px 7%;
+            background:
+                radial-gradient(circle at 85% 20%, #d8edc8 0, transparent 35%),
+                linear-gradient(120deg, #f1f7e9, #e1efd9);
+            border-radius: 0 0 35px 35px;
+            display: grid;
+            grid-template-columns: 1.1fr .9fr;
+            align-items: center;
+            gap: 35px;
+        }
+
+        .fc-tag {
+            display: inline-block;
+            background: #dcebd3;
+            color: #28613e;
+            padding: 9px 16px;
+            border-radius: 30px;
+            font-size: 13px;
+            font-weight: 700;
+            margin-bottom: 20px;
+        }
+
+        .fc-hero h1 {
+            font-size: clamp(38px, 5vw, 65px);
+            line-height: 1.08;
+            margin: 0 0 20px;
+            color: #173c2b;
+            max-width: 700px;
+        }
+
+        .fc-hero p {
+            font-size: 17px;
+            line-height: 1.8;
+            color: #526c59;
+            max-width: 560px;
+        }
+
+        .fc-actions {
+            display: flex;
+            gap: 13px;
+            flex-wrap: wrap;
+            margin-top: 28px;
+        }
+
+        .fc-actions .btn {
+            padding: 14px 23px;
+            border-radius: 12px;
+            font-weight: 700;
+        }
+
+        /* Farmer photo animation */
+        .fc-art {
+            position: relative;
+            height: 430px;
+            border-radius: 30px;
+            overflow: hidden;
+            box-shadow: 0 22px 55px rgba(30,70,40,.2);
+            animation: farmerFloat 4s ease-in-out infinite;
+            background: #dcebd3;
+        }
+
+        .fc-art img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: center;
+            display: block;
+            transition: transform 1s ease;
+        }
+
+        .fc-art:hover img {
+            transform: scale(1.07);
+        }
+
+        .fc-art::after {
+            content: "";
+            position: absolute;
+            inset: 35% 0 0;
+            background: linear-gradient(transparent, rgba(10,40,20,.8));
+            pointer-events: none;
+        }
+
+        .fc-photo-caption {
+            position: absolute;
+            z-index: 2;
+            bottom: 25px;
+            left: 25px;
+            right: 20px;
+            color: white;
+        }
+
+        .fc-photo-caption strong {
+            display: block;
+            font-size: 25px;
+            margin-bottom: 7px;
+        }
+
+        .fc-photo-caption span {
+            font-size: 14px;
+            color: #e5f5e5;
+        }
+
+        @keyframes farmerFloat {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .fc-section {
+            max-width: 1200px;
+            margin: auto;
+            padding: 55px 22px;
+        }
+
+        .fc-section h2 {
+            font-size: 30px;
+            color: #173c2b;
+            margin-bottom: 10px;
+        }
+
+        .fc-subtitle {
+            color: #718071;
+            margin-bottom: 28px;
+        }
+
+        .fc-benefits {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 18px;
+            margin-top: 25px;
+        }
+
+        .fc-benefit {
+            background: #f5f8f1;
+            border: 1px solid #e4ecdf;
+            padding: 25px;
+            border-radius: 18px;
+            transition: transform .2s, box-shadow .2s;
+        }
+
+        .fc-benefit:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 28px rgba(30,70,40,.09);
+        }
+
+        .fc-benefit .fc-icon {
+            font-size: 35px;
+            margin-bottom: 13px;
+        }
+
+        .fc-benefit h3 {
+            margin: 0 0 10px;
+            color: #245638;
+        }
+
+        .fc-benefit p {
+            color: #68786b;
+            line-height: 1.7;
+            margin: 0;
+        }
+
+        .fc-banner {
+            background: linear-gradient(120deg, #174b32, #286a43);
+            color: white;
+            padding: 38px;
+            border-radius: 23px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .fc-banner h2 {
+            color: white;
+            margin: 0 0 10px;
+        }
+
+        .fc-banner p {
+            color: #d9eadc;
+            margin: 0;
+        }
+
+        .fc-banner .btn {
+            background: white;
+            color: #205638;
+            padding: 14px 22px;
+            border-radius: 12px;
+            font-weight: 700;
+        }
+
+        @media(max-width:700px) {
+            .fc-hero {
+                grid-template-columns: 1fr;
+                padding: 45px 23px;
+            }
+
+            .fc-art {
+                height: 350px;
+            }
+
+            .fc-benefits {
+                grid-template-columns: 1fr;
+            }
+
+            .fc-section {
+                padding: 35px 18px;
+            }
+
+            .fc-banner {
+                padding: 25px;
+            }
+        }
+
+        @media(prefers-reduced-motion: reduce) {
+            .fc-art {
+                animation: none;
+            }
+        }
+    </style>
+
+    <div class="fc-home">
+
+        <section class="fc-hero">
+            <div>
+                <span class="fc-tag">🌱 FARMCONNECT · FARM TO HOME</span>
+
+                <h1>
+                    Farmers are the
+                    <span style="color:#43844d">Backbone of India.</span>
+                </h1>
+
+                <p>
+                    From the hands that grow our food to the homes
+                    that receive it. Empowering farmers with fair
+                    opportunities and connecting buyers directly
+                    with fresh produce.
+                </p>
+
+                <div class="fc-actions">
+                    <a class="btn" href="#/register/buyer">
+                        Explore Fresh Produce →
+                    </a>
+
+                    <a class="btn alt" href="#/register/farmer">
+                        👨‍🌾 Join as Farmer
+                    </a>
+                </div>
+            </div>
+
+            <div class="fc-art">
+                <img
+                    src="https://www.vasudhaagribiotech.com/images/farmer-field.jpg"
+                    alt="Indian farmer standing proudly in a green farm"
+                    onerror="this.style.display='none';this.parentElement.style.background='linear-gradient(135deg,#c9dfb8,#628c53)'"
+                >
+
+                <div class="fc-photo-caption">
+                    <strong>Salute to our Farmers 🇮🇳</strong>
+                    <span>They grow our food. They grow our nation.</span>
+                </div>
+            </div>
+        </section>
+
+        <section class="fc-section">
+            <h2>Fresh from local farms 🥬</h2>
+            <p class="fc-subtitle">
+                Discover products listed directly by farmers.
+            </p>
+
+            <div class="grid">
+                ${
+                    ps.slice(0,4).map(card).join('') ||
+                    '<p class="muted">No listings yet. Farmers can add the first one!</p>'
+                }
+            </div>
+
+            <div style="text-align:center;margin-top:25px">
+                <a class="btn" href="#/market">
+                    Explore All Products →
+                </a>
+            </div>
+        </section>
+
+        <section class="fc-section">
+            <h2>How FarmConnect works</h2>
+            <p class="fc-subtitle">
+                Three simple steps. One stronger farming ecosystem.
+            </p>
+
+            <div class="fc-benefits">
+                <div class="fc-benefit">
+                    <div class="fc-icon">👨‍🌾</div>
+                    <h3>1. Farmers list produce</h3>
+                    <p>Farmers add products, prices, quantities and photos.</p>
+                </div>
+
+                <div class="fc-benefit">
+                    <div class="fc-icon">🔍</div>
+                    <h3>2. Buyers discover</h3>
+                    <p>Buyers explore fresh produce, compare prices and discover farmers nearby.</p>
+                </div>
+
+                <div class="fc-benefit">
+                    <div class="fc-icon">🚚</div>
+                    <h3>3. Direct ordering</h3>
+                    <p>Buyers place orders and farmers manage acceptance and delivery.</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="fc-section">
+            <div class="fc-benefits">
+                <div class="fc-benefit">
+                    <div class="fc-icon">💚</div>
+                    <h3>Fair opportunities</h3>
+                    <p>Help farmers reach buyers directly and showcase their products.</p>
+                </div>
+
+                <div class="fc-benefit">
+                    <div class="fc-icon">📍</div>
+                    <h3>Nearby farm discovery</h3>
+                    <p>Explore farmers and their locations through our interactive map.</p>
+                </div>
+
+                <div class="fc-benefit">
+                    <div class="fc-icon">🤖</div>
+                    <h3>AI-powered assistance</h3>
+                    <p>Get agricultural guidance, product descriptions and Kannada-English translation support.</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="fc-section">
+            <div class="fc-banner">
+                <div>
+                    <h2>Let's grow together 🌱</h2>
+                    <p>
+                        Support local farmers. Discover fresh food.
+                        Be part of a better agricultural future.
+                    </p>
+                </div>
+
+                <a class="btn" href="#/login">
+                    Get Started →
+                </a>
+            </div>
+        </section>
+
+    </div>
+    `;
+};
+
+
+
+/* =========================
+   REGISTRATION
+========================= */
+
+R.register=async role=>`
+<div class="box form">
+
+    <h2>Join as ${e(role)}</h2>
+
+    <form id="f">
+
+        <div class="cols">
+            <div>
+                <label>Name</label>
+                <input name="name" required>
+            </div>
+
+            <div>
+                <label>Phone (10 digits)</label>
+                <input name="phone" pattern="\\d{10}" required>
+            </div>
+        </div>
+
+        <label>Email</label>
+        <input name="email" type="email" required>
+
+        <label>Password (6+)</label>
+        <input name="password" type="password" minlength="6" required>
+
+        <div class="cols">
+            <div>
+                <label>Village${role==='farmer'?'':' (optional)'}</label>
+                <input name="village" ${role==='farmer'?'required':''}>
+            </div>
+
+            <div>
+                <label>District${role==='farmer'?'':' (optional)'}</label>
+                <input name="district" ${role==='farmer'?'required':''}>
+            </div>
+
+            <div>
+                <label>Latitude</label>
+                <input name="lat" step="any">
+            </div>
+
+            <div>
+                <label>Longitude</label>
+                <input name="lng" step="any">
+            </div>
+        </div>
+
+        ${geoBtn}
+
+        <p class="muted">
+            Location powers nearby discovery. Leave blank if unsure; it is never guessed.
+        </p>
+
+        <button class="btn" style="width:100%">
+            Create account
+        </button>
+
+    </form>
+
+    <p class="muted">
+        Already registered?
+        <a href="#/login/${role}"><u>Login as ${role}</u></a>
+    </p>
+
+    <p class="muted">
+        Want to join as a ${role==='farmer'?'buyer':'farmer'}?
+        <a href="#/register/${role==='farmer'?'buyer':'farmer'}">
+            <u>Register here</u>
+        </a>
+    </p>
+
+</div>
+`;
+
+R.register.after=role=>sub('#f',async d=>{
+    const r=await api('/register','POST',{...d,role});
+
+    tok=localStorage.tok=r.token;
+    me=r.user;
+
+    renderNav();
+    location.hash='#/dash';
+});
+
+
+/* =========================
+   SEPARATE FARMER / BUYER LOGIN
+========================= */
+
+R.login = async role => {
+
+    // Show two portal cards when opening #/login
+    if (role !== 'farmer' && role !== 'buyer') {
+        return `
+        <div class="portal-wrap">
+
+            <div class="portal-heading">
+                <h1>Welcome to FarmConnect 🌾</h1>
+                <p>Choose your portal to continue</p>
+            </div>
+
+            <div class="portal-grid">
+
+                <div class="portal-card">
+                    <div class="portal-icon">👨‍🌾</div>
+                    <h2>Farmer Portal</h2>
+                    <p>Sell your farm products directly to buyers at fair prices.</p>
+
+                    <a class="btn" href="#/login/farmer">
+                        Farmer Login
+                    </a>
+
+                    <a class="portal-register" href="#/register/farmer">
+                        Register as Farmer
+                    </a>
+                </div>
+
+                <div class="portal-card">
+                    <div class="portal-icon">🛒</div>
+                    <h2>Buyer Portal</h2>
+                    <p>Discover fresh farm products and buy directly from farmers.</p>
+
+                    <a class="btn alt" href="#/login/buyer">
+                        Buyer Login
+                    </a>
+
+                    <a class="portal-register" href="#/register/buyer">
+                        Register as Buyer
+                    </a>
+                </div>
+
+            </div>
+        </div>
+        `;
+    }
+
+    // Role-specific login form
+    return `
+    <div class="box form">
+
+        <h2>
+            ${role === 'farmer' ? '👨‍🌾 Farmer Login' : '🛒 Buyer Login'}
+        </h2>
+
+        <p class="muted">
+            Login to your ${role} account.
+        </p>
+
+        <form id="f">
+
+            <label>Email</label>
+            <input name="email" type="email" required>
+
+            <label>Password</label>
+            <input name="password" type="password" required>
+
+            <button class="btn" style="width:100%">
+                Login as ${role === 'farmer' ? 'Farmer' : 'Buyer'}
+            </button>
+
+        </form>
+
+        <p class="muted">
+            New to FarmConnect?
+            <a href="#/register/${role}">
+                <u>Create ${role} account</u>
+            </a>
+        </p>
+
+        <p class="muted">
+            <a href="#/login/${role === 'farmer' ? 'buyer' : 'farmer'}">
+                <u>Login as ${role === 'farmer' ? 'Buyer' : 'Farmer'} instead</u>
+            </a>
+        </p>
+
+    </div>
+    `;
+};
+
+
+
+/* Check that the account type matches the selected login */
+
+R.login.after=role=>{
+
+    if(role!=='farmer'&&role!=='buyer')return;
+
+    sub('#f',async d=>{
+
+        const r=await api('/login','POST',d);
+
+        if(r.user.role!==role){
+
+            throw new Error(
+                `This account is registered as a ${r.user.role}. Please use the correct login.`
+            );
+
+        }
+
+        tok=localStorage.tok=r.token;
+        me=r.user;
+
+        renderNav();
+
+        location.hash=role==='farmer'?'#/dash':'#/market';
+
+    });
+
+};
+
+
+/* =========================
+   MARKETPLACE
+========================= */
+
+// MARKET PRICE INTELLIGENCE
+R.prices=async()=>`
+<div class="wrap">
+
+    <h2>🌾 Market Price Intelligence</h2>
+    <div class="box">
+    <h3>Popular Commodities</h3>
+
+    <div class="row" style="gap:10px;flex-wrap:wrap">
+        <button type="button" class="btn alt cropQuick" data-crop="Maize">🌽 Maize</button>
+        <button type="button" class="btn alt cropQuick" data-crop="Rice">🍚 Rice</button>
+        <button type="button" class="btn alt cropQuick" data-crop="Tomato">🍅 Tomato</button>
+        <button type="button" class="btn alt cropQuick" data-crop="Onion">🧅 Onion</button>
+    </div>
+</div>
+
+    <p class="muted">
+        Explore actual daily mandi prices across Karnataka.
+    </p>
+
+    <form id="priceFilterForm" class="box cols">
+
+        <div>
+            <label>Search Commodity</label>
+            <input name="commodity" placeholder="Maize, Rice, Cotton...">
+        </div>
+
+        <div>
+            <label>District</label>
+            <input name="district" placeholder="Example: Bengaluru">
+        </div>
+
+        <div>
+            <label>Market</label>
+            <input name="market" placeholder="Example: Bengaluru APMC">
+        </div>
+
+        <div>
+            <label>State</label>
+            <input value="Karnataka" disabled>
+            <input type="hidden" name="state" value="Karnataka">
+        </div>
+
+        <div>
+            <button class="btn" type="submit">
+                🔍 Search Prices
+            </button>
+        </div>
+
+    </form>
+
+    <p class="muted" id="priceStatus">
+        Loading latest mandi prices...
+    </p>
+
+   <div class="grid" id="priceSummary"></div>
+   <div class="box">
+    <h3>🏆 Best District to Sell</h3>
+    <div id="bestDistrict" class="muted">
+        Search a commodity to compare districts.
+    </div>
+</div>
+   <div class="box" id="priceTrend">
+    <h3>📈 Price Trend Insight</h3>
+    <p class="muted">Trend information will appear here.</p>
+</div>
+<div class="box" style="margin-top:20px">
+    <h3>🔔 Mandi Price Alert</h3>
+    <p class="muted">
+        Get an alert when the selected crop reaches your target price.
+    </p>
+
+    <form id="alertForm" class="cols">
+        <div>
+            <label>Target Price (₹ / quintal)</label>
+            <input
+                type="number"
+                name="target"
+                min="1"
+                placeholder="Example: 3500"
+                required
+            >
+        </div>
+
+        <div>
+            <button class="btn" type="submit">
+                Set Price Alert
+            </button>
+        </div>
+    </form>
+
+    <p id="alertStatus" class="muted"></p>
+</div>
+
+<div class="grid" id="priceResults"></div>
+
+    <div class="box" style="margin-top:20px">
+        <p class="muted">
+            Source: Agmarknet via Government of India Open Data.
+            Prices are reported in rupees per quintal (100 kg).
+            Modal price represents the price at which most trades occurred.
+        </p>
+    </div>
+
+</div>
+`;
+
+
+// MARKET PRICE PAGE FUNCTIONALITY
+R.prices.after=()=>{
+
+    const form=$('#priceFilterForm');
+  const mapBox = document.getElementById('mandiMap');
+
+if (mapBox && typeof L !== 'undefined') {
+
+    const mandiMap = L.map('mandiMap');
+
+    mandiMap.setView([15.3173, 75.7139], 7);
+
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 19,
+        attribution: '&copy; OpenStreetMap contributors'
+    }).addTo(mandiMap);
+
+    L.marker([12.9716, 77.5946])
+        .addTo(mandiMap)
+        .bindPopup('Bengaluru');
+
+    L.marker([15.8497, 74.4977])
+        .addTo(mandiMap)
+        .bindPopup('Belagavi');
+
+    L.marker([16.2076, 77.3463])
+        .addTo(mandiMap)
+        .bindPopup('Raichur');
+
+    setTimeout(() => mandiMap.invalidateSize(), 500);
+}
+    const results=$('#priceResults');
+    const status=$('#priceStatus');
+    const summary=$('#priceSummary');
+    const trend=$('#priceTrend');
+    const alertForm=$('#alertForm');
+    document.querySelectorAll('.cropQuick').forEach(btn=>{
+
+    btn.onclick=()=>{
+
+        form.elements.commodity.value=btn.dataset.crop;
+
+        loadPrices();
+
+    };
+
+});
+const alertStatus=$('#alertStatus');
+const savedTarget=localStorage.getItem('farmconnectPriceAlert');
+
+if(savedTarget !== null){
+
+    alertForm.elements['target'].value=savedTarget;
+
+    alertStatus.textContent=
+        '🔔 Your saved target price is ₹'+
+        Number(savedTarget).toLocaleString('en-IN');
+
+}
+
+if(savedTarget && alertForm){
+    alertForm.elements.target.value=savedTarget;
+    alertStatus.textContent='🔔 Saved target price: ₹'+Number(savedTarget).toLocaleString('en-IN');
+}
+    if(!form || !results || !status) return;
+
+    async function loadPrices(){
+
+        const data=fd(form);
+        const params=new URLSearchParams();
+
+        params.set('state','Karnataka');
+
+        if(data.commodity?.trim())
+            params.set('commodity',data.commodity.trim());
+
+        if(data.district?.trim())
+            params.set('district',data.district.trim());
+
+        if(data.market?.trim())
+            params.set('market',data.market.trim());
+
+        status.textContent='Fetching actual mandi prices...';
+        results.innerHTML='';
+
+        try{
+
+            const response=await api(
+                '/market-prices?'+params.toString()
+            );
+
+            const records=response.data || [];
+            const bestDistrictBox=$('#bestDistrict');
+
+if(records.length && bestDistrictBox){
+
+    const districtPrices={};
+
+    records.forEach(item=>{
+
+        const district=item.district || 'Unknown';
+        const price=Number(item.modal_price);
+
+        if(price>0){
+
+            if(!districtPrices[district])
+                districtPrices[district]=[];
+
+            districtPrices[district].push(price);
+
+        }
+
+    });
+
+    const ranking=Object.entries(districtPrices)
+        .map(([district,prices])=>({
+            district,
+            average:prices.reduce((a,b)=>a+b,0)/prices.length
+        }))
+        .sort((a,b)=>b.average-a.average);
+
+    if(ranking.length){
+
+        bestDistrictBox.innerHTML=`
+            <h2>🏆 ${e(ranking[0].district)}</h2>
+            <p>Highest average modal price</p>
+            <div class="stat">
+                ₹${Math.round(ranking[0].average).toLocaleString('en-IN')}
+            </div>
+            <p class="muted">Per quintal, based on returned records</p>
+            
+</div>
+        `;
+
+    }
+
+}
+            const dates=[...new Set(
+    records.map(x=>x.date).filter(Boolean)
+)].sort();
+
+if(dates.length>=2){
+
+    const oldRecords=records.filter(x=>x.date===dates[0]);
+    const newRecords=records.filter(x=>x.date===dates[dates.length-1]);
+
+    const avgOld=oldRecords.reduce((s,x)=>s+Number(x.modal_price||0),0)/oldRecords.length;
+    const avgNew=newRecords.reduce((s,x)=>s+Number(x.modal_price||0),0)/newRecords.length;
+
+    const change=((avgNew-avgOld)/avgOld)*100;
+
+    trend.innerHTML=`
+        <h3>📈 Price Trend Insight</h3>
+        <div class="stat">
+            ${change>0?'↗ Increasing':change<0?'↘ Decreasing':'→ Stable'}
+        </div>
+        <p>Average price change: ${change.toFixed(2)}%</p>
+        <p class="muted">From ${e(dates[0])} to ${e(dates[dates.length-1])}</p>
+    `;
+
+}else{
+
+    trend.innerHTML=`
+        <h3>📈 Price Trend Insight</h3>
+        <p class="muted">
+            Not enough daily records to calculate a trend.
+            More dates are needed.
+        </p>
+    `;
+
+}
+            if(records.length){
+
+    const prices=records
+        .map(x=>Number(x.modal_price))
+        .filter(x=>x>0);
+
+    const lowest=records
+        .filter(x=>Number(x.modal_price)>0)
+        .reduce((a,b)=>Number(a.modal_price)<Number(b.modal_price)?a:b);
+
+    const highest=records
+        .filter(x=>Number(x.modal_price)>0)
+        .reduce((a,b)=>Number(a.modal_price)>Number(b.modal_price)?a:b);
+
+    const average=prices.reduce((a,b)=>a+b,0)/prices.length;
+
+    summary.innerHTML=`
+
+        <div class="box">
+            <h3>📉 Lowest Price</h3>
+            <div class="stat">₹${Number(lowest.modal_price).toLocaleString('en-IN')}</div>
+            <p class="muted">${e(lowest.market)}</p>
+        </div>
+
+        <div class="box">
+            <h3>📈 Highest Price</h3>
+            <div class="stat">₹${Number(highest.modal_price).toLocaleString('en-IN')}</div>
+            <p class="muted">Best reported selling price: ${e(highest.market)}</p>
+        </div>
+
+        <div class="box">
+            <h3>📊 Average Price</h3>
+            <div class="stat">₹${Math.round(average).toLocaleString('en-IN')}</div>
+            <p class="muted">Across returned records</p>
+        </div>
+
+    `;
+
+}
+            if(!records.length){
+
+                status.textContent='No mandi prices found. Try another search.';
+                return;
+
+            }
+
+            status.textContent=
+                `${records.length} mandi price records found`;
+
+            results.innerHTML=records.map(item=>`
+
+                <div class="box">
+
+                    <h3>🌾 ${e(item.commodity)}</h3>
+
+                    <p class="muted">
+                        📍 ${e(item.market)}, ${e(item.district)}
+                    </p>
+
+                    <div class="stat" style="color:var(--primary)">
+                        ₹${Number(item.modal_price).toLocaleString('en-IN')}
+                    </div>
+
+                    <p class="muted">Modal price / quintal</p>
+
+                    <div class="cols">
+
+                        <div>
+                            <small>Minimum</small>
+                            <strong>
+                                ₹${Number(item.min_price).toLocaleString('en-IN')}
+                            </strong>
+                        </div>
+
+                        <div>
+                            <small>Maximum</small>
+                            <strong>
+                                ₹${Number(item.max_price).toLocaleString('en-IN')}
+                            </strong>
+                        </div>
+
+                    </div>
+
+                    <hr>
+
+                    <p class="muted">
+                        Variety: ${e(item.variety || 'N/A')}
+                    </p>
+
+                    <p class="muted">
+                        Grade: ${e(item.grade || 'N/A')}
+                    </p>
+
+                    <p class="muted">
+                        📅 Reported: ${e(item.date)}
+                    </p>
+
+                </div>
+
+            `).join('');
+
+        }catch(error){
+
+            status.textContent=
+                'Unable to load mandi prices. Please try again.';
+
+            console.error(error);
+
+        }
+
+    }
+
+    form.onsubmit=ev=>{
+        if(alertForm){
+
+    alertForm.onsubmit=ev=>{
+
+        ev.preventDefault();
+
+        const target=Number(fd(alertForm).target);
+        localStorage.setItem('farmconnectPriceAlert',target);
+
+        if(!target || target<=0){
+            alertStatus.textContent='Enter a valid target price.';
+            return;
+        }
+
+        const recordsText=results.innerText;
+
+        if(!recordsText){
+            alertStatus.textContent='Search for a crop first.';
+            return;
+        }
+
+        const cards=results.querySelectorAll('.box');
+        let reached=false;
+
+        cards.forEach(card=>{
+            const price=Number(
+                card.querySelector('.stat')?.textContent
+                    .replace(/[₹,]/g,'')
+            );
+
+            if(price>0 && price>=target) reached=true;
+        });
+
+        alertStatus.textContent=reached
+            ? `🔔 Target reached! A mandi price is at or above ₹${target.toLocaleString('en-IN')} per quintal.`
+            : `⏳ Target not reached yet. Current search results are below ₹${target.toLocaleString('en-IN')} per quintal.`;
+
+    };
+
+}
+        ev.preventDefault();
+        loadPrices();
+
+    };
+
+    loadPrices();
+
+};
+
+R.market=async()=>`
+<div class="wrap">
+
+    <h2>Marketplace</h2>
+
+    <form id="f" class="box cols">
+
+        <div>
+            <label>Search</label>
+            <input name="q" placeholder="tomato, mango...">
+        </div>
+
+        <div>
+            <label>Category</label>
+            <select name="category">
+                <option value="">All</option>
+                ${CATS.map(c=>`<option>${c}</option>`).join('')}
+            </select>
+        </div>
+
+        <div>
+            <label>Min ₹</label>
+            <input name="min" type="number" min="0">
+        </div>
+
+        <div>
+            <label>Max ₹</label>
+            <input name="max" type="number" min="0">
+        </div>
+
+        <div>
+            <label>Sort</label>
+            <select name="sort">
+                <option value="new">Newest</option>
+                <option value="price_asc">Price ↑</option>
+                <option value="price_desc">Price ↓</option>
+                <option value="distance">Nearest</option>
+            </select>
+        </div>
+
+        <div>
+            <label>Within km</label>
+            <input name="radius" type="number" min="1" placeholder="any">
+        </div>
+
+    </form>
+
+    <p class="muted" id="lc"></p>
+    <div class="grid" id="res"></div>
+
+</div>
+`;
+R.market.after=()=>{
+
+    const f=$('#f');
+
+    const go=async()=>{
+
+        const d=fd(f),l=myLoc();
+
+        $('#lc').innerHTML=l
+            ?`Using your location (${l.lat}, ${l.lng}). <a href="#/profile"><u>change</u></a>`
+            :`<a href="#" id="gl"><u>📍 Share location</u></a> to sort and filter by distance.`;
+
+        if($('#gl')){
+            $('#gl').onclick=ev=>{
+                ev.preventDefault();
+                getGeo().then(go).catch(x=>toast(x.message));
+            };
+        }
+
+        const qs=new URLSearchParams(
+            Object.entries(d).filter(([k,v])=>v)
+        );
+
+        if(l){
+            qs.set('lat',l.lat);
+            qs.set('lng',l.lng);
+        }else{
+            qs.delete('sort');
+            qs.delete('radius');
+        }
+
+        try{
+            const ps=await api('/products?'+qs);
+            $('#res').innerHTML=ps.map(card).join('')||'<p class="muted">No products match.</p>';
+        }catch(x){
+            toast(x.message);
+        }
+    };
+
+    f.oninput=go;
+
+    f.onsubmit=ev=>{
+        ev.preventDefault();
+        go();
+    };
+
+    go();
+};
+
+
+/* =========================
+   PRODUCT DETAILS
+========================= */
+
+R.product=async id=>{
+
+    const p=await api('/products/'+id);
+    window._p=p;
+
+    return`
+    <div class="wrap three">
+
+        <div class="card">
+          <div class="img" style="height:320px">
+    ${p.image?`<img src="${p.image}">`:EM[p.category]||'🧺'}
+</div>
+        </div>
+
+        <div>
+
+            <h1>${e(p.name)}</h1>
+
+            <span class="tag">${e(p.category)}</span>
+
+            <p>${e(p.description)||'<span class="muted">No description</span>'}</p>
+
+            <p class="price" style="font-size:24px">
+                ₹${p.price} / ${e(p.unit)}
+            </p>
+
+            <p>
+                ${p.qty>0&&p.available
+                    ?`<span class="tag">${p.qty} ${e(p.unit)} available</span>`
+                    :'<span class="tag no">Not available</span>'
+                }
+            </p>
+
+            <p>
+                👨‍🌾
+                <a href="#/farmer/${p.farmer_id}">
+                    <u>${e(p.farmer_name)}</u>
+                </a>
+                · ${e(p.village||'')}, ${e(p.district||'')}
+            </p>
+
+            ${me?.role==='buyer'&&p.qty>0
+                ?`
+                    <label>Quantity (${e(p.unit)})</label>
+                    <input id="q" type="number" min="0.5" step="0.5" max="${p.qty}" value="1">
+                    <div class="row" style="justify-content:flex-start">
+                        <button class="btn" onclick="addCart()">Add to cart</button>
+                    </div>
+                `
+                :me
+                    ?''
+                    :'<a class="btn" href="#/login/buyer">Buyer Login to order</a>'
+            }
+
+        </div>
+
+    </div>
+    `;
+};
+
+function addCart(){
+
+    const p=window._p;
+    const q=+$('#q').value;
+
+    if(!(q>0)||q>p.qty)
+        return toast('Enter a quantity up to '+p.qty);
+
+    const c=cart();
+    const x=c.find(i=>i.id==p.id);
+
+    if(x)
+        x.qty=Math.min(p.qty,x.qty+q);
+    else
+        c.push({
+            id:p.id,
+            name:p.name,
+            unit:p.unit,
+            price:p.price,
+            qty:q
+        });
+
+    setCart(c);
+    toast('Added to cart');
+}
+
+
+/* =========================
+   FARMER PROFILE
+========================= */
+
+R.farmer=async id=>{
+
+    const f=await api('/farmers/'+id);
+
+    return`
+    <div class="wrap">
+
+        <div class="box">
+
+            <h1>👨‍🌾 ${e(f.name)}</h1>
+
+            <p>${e(f.village)}, ${e(f.district)}</p>
+
+            <p>
+                ${f.ratingCount?'⭐ '+f.ratingAvg+' ('+f.ratingCount+' reviews)':'No reviews yet'}
+                ${f.demo?' · <span class="tag">demo location</span>':''}
+                · delivers within ${f.radius} km
+            </p>
+
+            <p>
+                ${f.phone?'📞 '+e(f.phone):'<span class="muted">Login to see contact</span>'}
+            </p>
+
+        </div>
+
+        <div class="grid">
+            ${f.products.map(p=>card({...p,farmer_name:f.name,village:f.village})).join('')||'<p class="muted">No active listings.</p>'}
+        </div>
+
+        <h2 style="margin-top:30px">Reviews</h2>
+
+        ${f.reviews.map(r=>`
+            <div class="box">
+                ${'⭐'.repeat(r.rating)}
+                <b>${e(r.buyer_name)}</b>
+                <p>${e(r.comment)}</p>
+            </div>
+        `).join('')||'<p class="muted">No reviews yet.</p>'}
+
+    </div>
+    `;
+};
+
+
+/* =========================
+   CART
+========================= */
+
+R.cart=async()=>{
+
+    const c=cart();
+    const t=c.reduce((s,i)=>s+i.qty*i.price,0);
+
+    return`
+    <div class="wrap">
+
+        <h2>Your cart</h2>
+
+        ${c.length
+            ?`
+                <div class="box">
+
+                    <table>
+                        ${c.map((i,n)=>`
+                            <tr>
+                                <td>${e(i.name)}</td>
+                                <td>${i.qty} ${e(i.unit)} × ₹${i.price}</td>
+                                <td>₹${(i.qty*i.price).toFixed(2)}</td>
+                                <td>
+                                    <button class="btn red sm" onclick="rm(${n})">✕</button>
+                                </td>
+                            </tr>
+                        `).join('')}
+                    </table>
+
+                    <h3>Total ₹${t.toFixed(2)}</h3>
+
+                    <button class="btn" onclick="checkout()">Place order</button>
+
+                </div>
+            `
+            :`
+                <p class="muted">
+                    Cart is empty.
+                    <a href="#/market"><u>Browse the marketplace</u></a>
+                </p>
+            `
+        }
+
+    </div>
+    `;
+};
+
+const rm=n=>{
+    const c=cart();
+    c.splice(n,1);
+    setCart(c);
+    nav();
+};
+
+async function checkout(){
+
+    try{
+
+        await api('/orders','POST',{
+            items:cart().map(i=>({
+                product_id:i.id,
+                qty:i.qty
+            }))
+        });
+
+        setCart([]);
+        toast('Order placed!');
+        location.hash='#/dash';
+
+    }catch(x){
+        toast(x.message);
+    }
+}
+
+
+/* =========================
+   ORDERS
+========================= */
+
+const ordersTable=(os,farmer)=>`
+<table>
+
+    <tr>
+        <th>#</th>
+        <th>Item</th>
+        <th>${farmer?'Buyer':'Farmer'}</th>
+        <th>Total</th>
+        <th>Status</th>
+        <th></th>
+    </tr>
+
+    ${os.map(o=>`
+        <tr>
+            <td>${o.id}</td>
+            <td>${e(o.pname)} ${o.qty} ${e(o.unit)}</td>
+            <td>
+                ${e(o.other_name)}
+                ${farmer&&o.other_phone?'<br><small>'+e(o.other_phone)+'</small>':''}
+            </td>
+            <td>₹${o.total}</td>
+            <td><span class="tag">${o.status}</span></td>
+            <td>${act(o,farmer)}</td>
+        </tr>
+    `).join('')||'<tr><td colspan="6" class="muted">No orders yet</td></tr>'}
+
+</table>
+`;
+
+const NEXT={
+    Pending:['Accepted','Rejected'],
+    Accepted:['Out for Delivery'],
+    'Out for Delivery':['Delivered']
+};
+
+const act=(o,f)=>f
+    ?(NEXT[o.status]||[]).map(s=>`
+        <button class="btn sm ${s==='Rejected'?'red':''}"
+        onclick="setSt(${o.id},'${s}')">
+            ${s==='Accepted'?'Accept':s==='Rejected'?'Reject':'→ '+s}
+        </button>
+    `).join(' ')
+    :o.status==='Delivered'
+        ?(o.reviewed
+            ?'<span class="tag">Reviewed ⭐</span>'
+            :`<button class="btn sm" onclick="review(${o.id})">⭐ Review</button>`)
+        :o.status==='Pending'
+            ?`<button class="btn red sm" onclick="setSt(${o.id},'Cancelled')">Cancel</button>`
+            :'';
+
+async function setSt(id,s){
+
+    try{
+        await api(`/orders/${id}/status`,'PUT',{status:s});
+        toast('Updated');
+        nav();
+    }catch(x){
+        toast(x.message);
+    }
+}
+
+async function review(id){
+
+    const r=+prompt('Rate the farmer 1-5 stars');
+
+    if(!(r>=1&&r<=5))
+        return toast('Enter 1 to 5');
+
+    const c=prompt('Write a short review (optional)')||'';
+
+    try{
+        await api('/reviews','POST',{
+            order_id:id,
+            rating:r,
+            comment:c
+        });
+
+        toast('Thanks for your review!');
+        nav();
+
+    }catch(x){
+        toast(x.message);
+    }
+}
+
+
+/* =========================
+   DASHBOARD
+========================= */
+
+/* =========================
+   SMART FARM WEATHER
+========================= */
+
+function weatherInfo(code){
+
+    const conditions = {
+        0: ['☀️','Clear Sky'],
+        1: ['🌤️','Mainly Clear'],
+        2: ['⛅','Partly Cloudy'],
+        3: ['☁️','Overcast'],
+        45: ['🌫️','Fog'],
+        48: ['🌫️','Depositing Rime Fog'],
+        51: ['🌦️','Light Drizzle'],
+        53: ['🌦️','Moderate Drizzle'],
+        55: ['🌧️','Heavy Drizzle'],
+        61: ['🌧️','Light Rain'],
+        63: ['🌧️','Moderate Rain'],
+        65: ['🌧️','Heavy Rain'],
+        71: ['🌨️','Light Snow'],
+        73: ['🌨️','Moderate Snow'],
+        75: ['❄️','Heavy Snow'],
+        80: ['🌦️','Rain Showers'],
+        81: ['🌧️','Moderate Rain Showers'],
+        82: ['⛈️','Heavy Rain Showers'],
+        95: ['⛈️','Thunderstorm'],
+        96: ['⛈️','Thunderstorm with Hail'],
+        99: ['⛈️','Heavy Thunderstorm']
+    };
+
+    return conditions[code] || ['🌡️','Variable Conditions'];
+}
+
+
+
+async function loadFarmerWeather(){
+
+    const content = document.getElementById('weatherContent');
+    const locationText = document.getElementById('weatherLocation');
+    const refresh = document.getElementById('refreshWeather');
+
+    if(!content || !locationText) return;
+
+    const profileLocation =
+        me?.lat != null && me?.lng != null &&
+        me.lat !== '' && me.lng !== ''
+        ? {lat:Number(me.lat),lng:Number(me.lng)}
+        : null;
+
+    const l = profileLocation || loc();
+
+    if(!l || !Number.isFinite(Number(l.lat)) ||
+       !Number.isFinite(Number(l.lng))){
+
+        locationText.textContent = 'Farm location not available';
+
+        content.innerHTML = `
+            <p class="muted">
+                Save your farm GPS location in your profile
+                to view local weather and farming tips.
+            </p>
+            <a href="#/profile" class="btn sm">
+                📍 Add Farm Location
+            </a>
+        `;
+
+        return;
+    }
+
+    const lat = Number(l.lat);
+    const lng = Number(l.lng);
+
+    locationText.textContent =
+        `📍 Farm coordinates: ${lat.toFixed(4)}, ${lng.toFixed(4)}`;
+
+    content.innerHTML =
+        '<p class="muted">Getting weather and farming suggestions...</p>';
+
+    if(refresh) refresh.disabled = true;
+
+    try{
+
+        const params = new URLSearchParams({
+            latitude: lat,
+            longitude: lng,
+            current: [
+                'temperature_2m',
+                'relative_humidity_2m',
+                'apparent_temperature',
+                'precipitation',
+                'weather_code',
+                'wind_speed_10m'
+            ].join(','),
+            daily: [
+                'weather_code',
+                'temperature_2m_max',
+                'temperature_2m_min',
+                'precipitation_sum',
+                'precipitation_probability_max'
+            ].join(','),
+            forecast_days: 7,
+            timezone: 'auto'
+        });
+
+        const response = await fetch(
+            'https://api.open-meteo.com/v1/forecast?' + params
+        );
+
+        if(!response.ok){
+            throw new Error('Weather service is temporarily unavailable.');
+        }
+
+        const data = await response.json();
+
+        if(!data.current || !data.daily){
+            throw new Error('Weather information is unavailable.');
+        }
+
+        const c = data.current;
+        const d = data.daily;
+        const condition = weatherInfo(c.weather_code);
+
+        // SMART FARMING TIPS
+        const tips = [];
+
+        const temperature = Number(c.temperature_2m);
+        const humidity = Number(c.relative_humidity_2m);
+        const wind = Number(c.wind_speed_10m);
+        const rainfall = Number(c.precipitation || 0);
+
+        const maxRainProbability = Math.max(
+            ...(d.precipitation_probability_max || [0])
+        );
+
+        const totalRain = (d.precipitation_sum || [])
+            .reduce((sum,value)=>sum+Number(value || 0),0);
+
+        if(maxRainProbability >= 60 || totalRain >= 10){
+
+            tips.push({
+                icon:'🌧️',
+                title:'Rain Alert',
+                message:'Rain is expected in the forecast. Check field drainage and avoid unnecessary irrigation. Protect harvested crops from getting wet.'
+            });
+
+        }
+
+        if(temperature >= 35){
+
+            tips.push({
+                icon:'☀️',
+                title:'High Temperature Alert',
+                message:'High temperatures may stress crops. Irrigate during cooler morning or evening hours and monitor plants for heat stress.'
+            });
+
+        }else if(temperature >= 30){
+
+            tips.push({
+                icon:'🌤️',
+                title:'Warm Weather',
+                message:'Monitor soil moisture regularly. Water crops when needed, preferably during cooler hours.'
+            });
+
+        }
+
+        if(wind >= 30){
+
+            tips.push({
+                icon:'💨',
+                title:'Strong Wind Warning',
+                message:'Strong winds may damage young plants. Check plant supports and protect delicate crops where possible.'
+            });
+
+        }
+
+        if(humidity >= 85){
+
+            tips.push({
+                icon:'💧',
+                title:'High Humidity',
+                message:'High humidity can encourage fungal diseases in some crops. Monitor leaves and maintain proper field ventilation.'
+            });
+
+        }else if(humidity <= 35){
+
+            tips.push({
+                icon:'🏜️',
+                title:'Low Humidity',
+                message:'Dry air can increase water loss. Check soil moisture and monitor crops for wilting.'
+            });
+
+        }
+
+        if(rainfall > 0){
+
+            tips.push({
+                icon:'🌱',
+                title:'Recent Rainfall',
+                message:'Rainfall has been recorded. Check soil moisture before irrigating again.'
+            });
+
+        }
+
+        if(tips.length === 0){
+
+            tips.push({
+                icon:'🌿',
+                title:'Favourable Weather',
+                message:'Current weather conditions look relatively favourable. Continue regular crop monitoring, irrigation and field maintenance.'
+            });
+
+        }
+
+        const tipsHTML = tips.map(tip=>`
+            <div style="
+                background:#f2f8ed;
+                border:1px solid #dcebd5;
+                padding:15px;
+                border-radius:12px;
+                margin:10px 0;
+            ">
+                <div style="font-weight:700;color:#245638">
+                    ${tip.icon} ${tip.title}
+                </div>
+                <p style="margin:7px 0 0;color:#526452">
+                    ${tip.message}
+                </p>
+            </div>
+        `).join('');
+
+        // 7-DAY FORECAST
+        const forecast = d.time.map((date,i)=>{
+
+            const day = new Date(date + 'T00:00:00');
+
+            const label = i === 0
+                ? 'Today'
+                : new Intl.DateTimeFormat('en-IN',{
+                    weekday:'short',
+                    day:'numeric',
+                    month:'short'
+                }).format(day);
+
+            const info = weatherInfo(d.weather_code[i]);
+
+            return `
+                <div style="
+                    background:#f5f8f1;
+                    border:1px solid #e4ecdf;
+                    padding:13px;
+                    border-radius:12px;
+                    text-align:center;
+                ">
+                    <b>${label}</b>
+
+                    <div style="font-size:28px;margin:9px 0">
+                        ${info[0]}
+                    </div>
+
+                    <div style="font-size:12px;color:#68786b">
+                        ${info[1]}
+                    </div>
+
+                    <p style="margin:9px 0;font-weight:bold">
+                        ${Math.round(d.temperature_2m_max[i])}° /
+                        ${Math.round(d.temperature_2m_min[i])}°
+                    </p>
+
+                    <div class="muted">
+                        🌧️ ${d.precipitation_probability_max[i] ?? 0}%
+                    </div>
+
+                    <div class="muted">
+                        ${Number(d.precipitation_sum[i] || 0).toFixed(1)} mm
+                    </div>
+                </div>
+            `;
+        }).join('');
+
+        // DISPLAY EVERYTHING
+        content.innerHTML = `
+
+            <div style="
+                background:linear-gradient(120deg,#e8f3e6,#f5f8f1);
+                padding:22px;
+                border-radius:15px;
+                margin:15px 0;
+            ">
+
+                <div style="font-size:15px;color:#526c59">
+                    ${condition[0]} ${condition[1]}
+                </div>
+
+                <div style="
+                    font-size:45px;
+                    font-weight:800;
+                    color:#245638;
+                    margin:8px 0;
+                ">
+                    ${Math.round(c.temperature_2m)}°C
+                </div>
+
+                <div class="muted">
+                    Feels like ${Math.round(c.apparent_temperature)}°C
+                </div>
+
+            </div>
+
+            <div class="three" style="margin:15px 0">
+
+                <div class="box">
+                    <div class="muted">💧 Humidity</div>
+                    <div class="stat">${humidity}%</div>
+                </div>
+
+                <div class="box">
+                    <div class="muted">💨 Wind Speed</div>
+                    <div class="stat">${Math.round(wind)}</div>
+                    <div class="muted">km/h</div>
+                </div>
+
+                <div class="box">
+                    <div class="muted">🌧️ Current Precipitation</div>
+                    <div class="stat">${rainfall.toFixed(1)}</div>
+                    <div class="muted">mm</div>
+                </div>
+
+            </div>
+
+            <h3>🌱 Smart Farming Tips</h3>
+
+            <p class="muted">
+                Suggestions based on current weather and the 7-day forecast.
+            </p>
+
+            ${tipsHTML}
+
+            <p class="muted">
+                These are general weather-based suggestions.
+                Actual farming decisions depend on crop type,
+                soil and local conditions.
+            </p>
+
+            <h3>📅 7-Day Weather Forecast</h3>
+
+            <div style="
+                display:grid;
+                grid-template-columns:repeat(auto-fit,minmax(125px,1fr));
+                gap:10px;
+                margin:15px 0;
+            ">
+                ${forecast}
+            </div>
+
+            <p class="muted">
+                Weather data provided by Open-Meteo.
+                Forecasts may change.
+            </p>
+        `;
+
+    }catch(error){
+
+        content.innerHTML = `
+            <p style="color:#b3402f">
+                ⚠️ ${e(error.message)}
+            </p>
+            <p class="muted">
+                Please check your internet connection and try again.
+            </p>
+        `;
+
+    }finally{
+
+        if(refresh) refresh.disabled = false;
+
+    }
+
+}
+
+
+function recommendCrops(data){
+
+    const soil = data.soil;
+    const season = data.season;
+    const water = data.water;
+    const ph = Number(data.ph);
+
+    const crops = [
+        {
+            name:'Rice',
+            icon:'🌾',
+            soils:['clay','loamy','alluvial'],
+            seasons:['kharif','rabi'],
+            water:['high'],
+            phMin:5.5,
+            phMax:7.5,
+            reason:'Suitable for clay-rich soil and areas with good water availability.'
+        },
+        {
+            name:'Ragi',
+            icon:'🌱',
+            soils:['red','loamy','sandy'],
+            seasons:['kharif','rabi'],
+            water:['low','medium'],
+            phMin:5.0,
+            phMax:7.5,
+            reason:'A hardy crop that can tolerate relatively dry conditions.'
+        },
+        {
+            name:'Maize',
+            icon:'🌽',
+            soils:['red','black','loamy','alluvial'],
+            seasons:['kharif','rabi','summer'],
+            water:['medium','high'],
+            phMin:5.5,
+            phMax:7.5,
+            reason:'Can grow in several well-drained soils with adequate moisture.'
+        },
+        {
+            name:'Groundnut',
+            icon:'🥜',
+            soils:['sandy','red','loamy'],
+            seasons:['kharif','rabi','summer'],
+            water:['low','medium'],
+            phMin:5.5,
+            phMax:7.0,
+            reason:'Prefers loose, well-drained soil and moderate water.'
+        },
+        {
+            name:'Cotton',
+            icon:'☁️',
+            soils:['black','loamy'],
+            seasons:['kharif'],
+            water:['low','medium'],
+            phMin:5.5,
+            phMax:8.0,
+            reason:'Black soil is generally suitable for cotton cultivation.'
+        },
+        {
+            name:'Wheat',
+            icon:'🌾',
+            soils:['loamy','clay','alluvial'],
+            seasons:['rabi'],
+            water:['medium','high'],
+            phMin:6.0,
+            phMax:7.5,
+            reason:'Grows well in fertile, well-drained soil during the winter season.'
+        },
+        {
+            name:'Millets',
+            icon:'🌿',
+            soils:['red','sandy','loamy'],
+            seasons:['kharif','summer'],
+            water:['low','medium'],
+            phMin:5.0,
+            phMax:7.5,
+            reason:'Many millet varieties are suitable for relatively dry regions.'
+        },
+        {
+            name:'Pulses',
+            icon:'🫘',
+            soils:['red','black','loamy','sandy'],
+            seasons:['kharif','rabi'],
+            water:['low','medium'],
+            phMin:5.5,
+            phMax:7.5,
+            reason:'Several pulse varieties can grow with moderate water requirements.'
+        }
+    ];
+
+    const matches = crops.map(crop=>{
+
+        let score = 0;
+
+        if(crop.soils.includes(soil)) score += 3;
+        if(crop.seasons.includes(season)) score += 3;
+        if(crop.water.includes(water)) score += 2;
+
+        if(ph >= crop.phMin && ph <= crop.phMax){
+            score += 2;
+        }
+
+        return {...crop,score};
+
+    })
+    .filter(crop=>crop.score >= 6)
+    .sort((a,b)=>b.score-a.score);
+
+    return matches.slice(0,5);
+}
+
+
+function showCropRecommendations(data){
+
+    const results = document.getElementById('cropResults');
+
+    if(!results) return;
+
+    const recommendations = recommendCrops(data);
+
+    if(recommendations.length === 0){
+
+        results.innerHTML = `
+            <div class="box">
+                <h3>🌱 No strong matches found</h3>
+                <p class="muted">
+                    Try checking your soil type, season,
+                    water availability and soil pH.
+                </p>
+            </div>
+        `;
+
+        return;
+    }
+
+    results.innerHTML = `
+        <h3>🌿 Recommended Crops</h3>
+
+        <p class="muted">
+            Based on your selected farming conditions.
+        </p>
+
+        ${recommendations.map((crop,index)=>`
+
+            <div class="box" style="
+                margin:12px 0;
+                border-left:5px solid #4b9561;
+            ">
+
+                <div style="
+                    display:flex;
+                    align-items:center;
+                    justify-content:space-between;
+                    flex-wrap:wrap;
+                    gap:10px;
+                ">
+
+                    <h3>
+                        ${index+1}. ${crop.icon} ${crop.name}
+                    </h3>
+
+                    <span class="tag">
+                        Match score: ${crop.score}/10
+                    </span>
+
+                </div>
+
+                <p>${crop.reason}</p>
+
+                <p class="muted">
+                    Suitable soil: ${crop.soils.join(', ')}
+                </p>
+
+            </div>
+
+        `).join('')}
+
+        <p class="muted">
+            Note: These are preliminary suggestions, not
+            guaranteed yield predictions. Check local agricultural
+            recommendations, crop variety, rainfall, soil nutrients
+            and market conditions before planting.
+        </p>
+    `;
+}
+
+R.dash=async()=>{
+
+    if(!me){
+        location.hash='#/login';
+        return'';
+    }
+
+    const os=await api('/orders');
+
+    if(me.role==='buyer'){
+
+        return`
+        <div class="wrap">
+
+            <h2>My orders</h2>
+
+            <div class="box">
+                ${ordersTable(os,false)}
+            </div>
+
+            <a class="btn" href="#/market">Browse marketplace</a>
+
+        </div>
+        `;
+    }
+
+    const [s,ps]=await Promise.all([
+        api('/stats'),
+        api('/my/products')
+    ]);
+
+    const x=editing||{};
+
+    return`
+    <div class="wrap">
+
+        <h2>Welcome, ${e(me.name)} 🌾</h2>
+
+        <div class="three">
+
+            ${[
+                ['Products',s.products],
+                ['Stock (units)',s.stock],
+                ['Pending',s.pending],
+                ['Accepted',s.accepted],
+                ['Completed',s.completed],
+                ['Total sales','₹'+s.sales]
+            ].map(([a,b])=>`
+                <div class="box">
+                    <div class="muted">${a}</div>
+                    <div class="stat">${b}</div>
+                </div>
+            `).join('')}
+
+        </div>
+                <!-- SMART WEATHER -->
+        <div class="box" id="weatherBox">
+
+            <h2>🌦️ Smart Farm Weather</h2>
+
+            <p class="muted" id="weatherLocation">
+                Checking your farm location...
+            </p>
+
+            <div id="weatherContent">
+                <p class="muted">Loading weather information...</p>
+            </div>
+
+            <button type="button" class="btn alt sm"
+                    id="refreshWeather">
+                🔄 Refresh Weather
+            </button>
+
+        </div>
+         
+<!-- SMART CROP RECOMMENDATION -->
+<div class="box" id="cropRecommendation">
+
+    <h2>🌾 Smart Crop Recommendation</h2>
+
+    <p class="muted">
+        Enter your farming conditions to discover suitable crops.
+    </p>
+
+    <form id="cropForm">
+
+        <div class="cols">
+
+            <div>
+                <label>Soil Type</label>
+                <select name="soil" required>
+                    <option value="">Select soil</option>
+                    <option value="black">Black Soil</option>
+                    <option value="red">Red Soil</option>
+                    <option value="sandy">Sandy Soil</option>
+                    <option value="clay">Clay Soil</option>
+                    <option value="loamy">Loamy Soil</option>
+                    <option value="alluvial">Alluvial Soil</option>
+                </select>
+            </div>
+
+            <div>
+                <label>Season</label>
+                <select name="season" required>
+                    <option value="">Select season</option>
+                    <option value="kharif">Kharif (Monsoon)</option>
+                    <option value="rabi">Rabi (Winter)</option>
+                    <option value="summer">Summer</option>
+                </select>
+            </div>
+
+            <div>
+                <label>Water Availability</label>
+                <select name="water" required>
+                    <option value="">Select water availability</option>
+                    <option value="low">Low</option>
+                    <option value="medium">Medium</option>
+                    <option value="high">High</option>
+                </select>
+            </div>
+
+            <div>
+                <label>Soil pH (0–14)</label>
+                <input name="ph" type="number"
+                       min="0" max="14" step="0.1"
+                       placeholder="Example: 6.5" required>
+            </div>
+
+        </div>
+
+        <button class="btn" type="submit">
+            🌱 Recommend Crops
+        </button>
+
+    </form>
+
+    <div id="cropResults" style="margin-top:20px"></div>
+
+</div>
+
+        <div class="box">
+
+            <h3>${x.id?'Edit':'Add'} product</h3>
+
+            <form id="pf">
+
+                <div class="cols">
+
+                    <div>
+                        <label>Name</label>
+                        <input name="name" value="${e(x.name)}" required>
+                    </div>
+
+                    <div>
+                        <label>Category</label>
+                        <select name="category">
+                            ${CATS.map(c=>`
+                                <option ${c==x.category?'selected':''}>${c}</option>
+                            `).join('')}
+                        </select>
+                    </div>
+
+                    <div>
+                        <label>Quantity</label>
+                        <input name="qty" type="number" step="any" min="0" value="${x.qty??''}" required>
+                    </div>
+
+                    <div>
+                        <label>Unit</label>
+                        <input name="unit" value="${e(x.unit||'kg')}" required>
+                    </div>
+
+                    <div>
+                        <label>Price per unit ₹</label>
+                        <input name="price" type="number" step="any" min="0.01" value="${x.price??''}" required>
+                    </div>
+
+                    <div>
+                        <label>Photo</label>
+                        <input type="file" id="ph" accept="image/*">
+                    </div>
+
+                </div>
+
+                <label>Description</label>
+                <textarea name="description" rows="2" id="desc">${e(x.description)}</textarea>
+
+                <div class="row" style="justify-content:flex-start">
+
+                    <button class="btn">${x.id?'Save':'Add product'}</button>
+
+                    <button type="button" class="btn alt" onclick="aiDesc()">
+                        ✨ AI description
+                    </button>
+
+                    ${x.id
+                        ?'<button type="button" class="btn alt" onclick="editing=null;nav()">Cancel</button>'
+                        :''
+                    }
+
+                </div>
+
+            </form>
+
+        </div>
+
+        <div class="box">
+
+            <h3>My products</h3>
+
+            <table>
+
+                ${ps.map(p=>`
+                    <tr>
+                        <td>${EM[p.category]||''} ${e(p.name)}</td>
+                        <td>${p.qty} ${e(p.unit)}</td>
+                        <td>₹${p.price}</td>
+                        <td>
+                            ${p.available
+                                ?'<span class="tag">Listed</span>'
+                                :'<span class="tag no">Hidden</span>'
+                            }
+                        </td>
+                        <td>
+                            <button class="btn alt sm" onclick="togg(${p.id},${p.available?0:1})">
+                                ${p.available?'Hide':'Show'}
+                            </button>
+
+                            <button class="btn alt sm" onclick="edit(${p.id})">Edit</button>
+
+                            <button class="btn red sm" onclick="del(${p.id})">Delete</button>
+                        </td>
+                    </tr>
+                `).join('')||'<tr><td class="muted">No products yet</td></tr>'}
+
+            </table>
+
+        </div>
+
+        <div class="box">
+
+            <h3>Incoming orders</h3>
+            ${ordersTable(os,true)}
+
+        </div>
+
+    </div>
+    `;
+};
+
+
+R.dash.after=()=>{
+
+    window._ps=null;
+
+    if(me?.role!=='farmer')return;
+
+    // Load Smart Weather
+    loadFarmerWeather();
+        // Smart Crop Recommendation
+    const cropForm = $('#cropForm');
+
+    if(cropForm){
+
+        cropForm.onsubmit = ev=>{
+
+            ev.preventDefault();
+
+            const data = fd(cropForm);
+
+            showCropRecommendations(data);
+
+        };
+
+    }
+
+    // Refresh weather button
+    const weatherBtn=$('#refreshWeather');
+
+    if(weatherBtn){
+        weatherBtn.onclick=loadFarmerWeather;
+    }
+
+    // Existing product functionality
+    api('/my/products').then(p=>window._ps=p);
+
+    sub('#pf',async(d,f)=>{
+
+        const file=$('#ph').files[0];
+
+        d.image=file
+            ?await shrink(file)
+            :editing?.image||'';
+
+        if(editing?.id){
+            await api('/products/'+editing.id,'PUT',d);
+            editing=null;
+        }else{
+            await api('/products','POST',d);
+        }
+
+        toast('Saved');
+        nav();
+
+    });
+
+};
+
+
+/* =========================
+   IMAGE COMPRESSION
+========================= */
+
+const shrink=f=>new Promise(ok=>{
+
+    const i=new Image();
+
+    i.onload=()=>{
+        const k=Math.min(1,600/i.width);
+        const c=document.createElement('canvas');
+
+        c.width=i.width*k;
+        c.height=i.height*k;
+
+        c.getContext('2d').drawImage(i,0,0,c.width,c.height);
+
+        ok(c.toDataURL('image/jpeg',.7));
+    };
+
+    i.src=URL.createObjectURL(f);
+
+});
+
+
+const togg=async(id,a)=>{
+
+    try{
+        await api('/products/'+id,'PUT',{available:!!a});
+        nav();
+    }catch(x){
+        toast(x.message);
+    }
+
+};
+
+const del=async id=>{
+
+    if(confirm('Delete this product?')){
+
+        try{
+            await api('/products/'+id,'DELETE');
+            nav();
+        }catch(x){
+            toast(x.message);
+        }
+
+    }
+
+};
+
+const edit=id=>{
+    editing=window._ps.find(p=>p.id==id);
+    nav();
+    scrollTo(0,0);
+};
+
+
+/* =========================
+   AI PRODUCT DESCRIPTION
+========================= */
+
+async function aiDesc(){
+
+    const n=$('[name=name]').value;
+
+    if(!n)
+        return toast('Enter a product name first');
+
+    toast('Writing...');
+
+    try{
+
+        $('#desc').value=(
+            await api('/ai','POST',{
+                mode:'describe',
+                text:`${n}, category ${$('[name=category]').value}`
+            })
+        ).reply;
+
+    }catch(x){
+        toast(x.message);
+    }
+
+}
+
+
+/* =========================
+   PROFILE
+========================= */
+
+
+R.profile=async()=>{
+
+    if(!me){
+        location.hash='#/login';
+        return '';
+    }
+
+    return `
+    <div class="box form">
+
+        <h2>My profile (${me.role})</h2>
+
+        <form id="f">
+
+            <label>Name</label>
+            <input name="name" value="${e(me.name)}" required>
+
+            <label>Phone</label>
+            <input name="phone" value="${e(me.phone)}"
+                   pattern="\\d{10}" required>
+
+            <div class="cols">
+
+                <div>
+                    <label>Village</label>
+                    <input name="village" value="${e(me.village)}">
+                </div>
+
+                <div>
+                    <label>District</label>
+                    <input name="district" value="${e(me.district)}">
+                </div>
+
+                <div>
+                    <label>Latitude</label>
+                    <input name="lat" type="number" step="any"
+                           value="${me.lat??loc()?.lat??''}">
+                </div>
+
+                <div>
+                    <label>Longitude</label>
+                    <input name="lng" type="number" step="any"
+                           value="${me.lng??loc()?.lng??''}">
+                </div>
+
+            </div>
+
+            <button type="button" class="btn alt"
+                    id="detectGps"
+                    style="width:100%;margin:12px 0">
+                📍 Detect My Actual GPS Location
+            </button>
+
+            <p class="muted" id="gpsMessage">
+                Detect your location to help nearby buyers find your farm.
+            </p>
+
+            <label>Delivery radius (km)</label>
+            <input name="radius" type="number" min="1"
+                   value="${me.radius||25}">
+
+            <button class="btn"
+                    style="width:100%;margin-top:10px">
+                Save Profile & GPS Location
+            </button>
+
+        </form>
+
+    </div>
+    `;
+};
+
+R.profile.after=()=>{
+
+    const gps=$('#detectGps');
+
+    gps.onclick=()=>{
+
+        if(!navigator.geolocation){
+            toast('GPS is not supported by this browser');
+            return;
+        }
+
+        gps.disabled=true;
+        gps.textContent='📍 Detecting location...';
+
+        navigator.geolocation.getCurrentPosition(
+
+            pos=>{
+
+                $('#f').elements.lat.value=
+                    pos.coords.latitude.toFixed(6);
+
+                $('#f').elements.lng.value=
+                    pos.coords.longitude.toFixed(6);
+
+                $('#gpsMessage').textContent=
+                    '✅ GPS detected! Now click Save Profile & GPS Location.';
+
+                gps.disabled=false;
+                gps.textContent='📍 Location Detected';
+
+                toast('GPS location detected!');
+
+            },
+
+            err=>{
+
+                gps.disabled=false;
+                gps.textContent='📍 Detect My Actual GPS Location';
+
+                const messages={
+                    1:'Location permission denied. Allow location access in your browser.',
+                    2:'GPS location unavailable. Try again outdoors.',
+                    3:'Location request timed out. Please try again.'
+                };
+
+                toast(messages[err.code]||'Could not detect GPS location');
+
+            },
+
+            {
+                enableHighAccuracy:true,
+                timeout:20000,
+                maximumAge:0
+            }
+
+        );
+
+    };
+
+    sub('#f',async d=>{
+
+        me=await api('/me','PUT',d);
+
+        if(d.lat!=='' && d.lng!==''){
+            localStorage.loc=JSON.stringify({
+                lat:+d.lat,
+                lng:+d.lng
+            });
+        }
+
+        renderNav();
+        toast('Profile and GPS location saved successfully!');
+
+    });
+
+};
+
+
+
+/* =========================
+   FARMER MAP
+========================= */
+
+
+R.map=async()=>`
+<div class="wrap">
+
+    <h2>🌍 FarmConnect Smart Farmer Map</h2>
+
+    <p class="muted">
+        Discover nearby farmers and connect directly with local farms.
+    </p>
+
+    <div class="box pad" style="margin-bottom:15px">
+
+        <div class="row" style="justify-content:flex-start;gap:12px;flex-wrap:wrap">
+
+            <div>
+                <label>Search farmers</label>
+                <input id="fsearch" type="search"
+                    placeholder="Name, village or district..."
+                    style="width:220px">
+            </div>
+
+            <div>
+                <label>Search radius (km)</label>
+                <input id="rad" type="number"
+                    value=${myLoc()&&me?.radius||50}
+                    min="1" max="500"
+                    style="width:100px">
+            </div>
+
+            <button class="btn alt sm"
+                onclick="getGeo().then(()=>nav()).catch(x=>toast(x.message))">
+                📍 Use my location
+            </button>
+
+        </div>
+
+        <p class="muted" id="mi" style="margin-bottom:0"></p>
+
+    </div>
+
+    <div id="map" style="height:420px;border-radius:16px;overflow:hidden;border:1px solid #e2e6dc"></div>
+
+    <h3 style="margin-top:24px">👨‍🌾 Farmers in your area</h3>
+
+    <div class="grid" id="fl" style="margin-top:12px"></div>
+
+</div>
+`;
+
+
+R.map.after=async()=>{
+
+    const l=myLoc();
+    const r=+$('#rad').value||50;
+
+    const qs=l
+        ?`?lat=${l.lat}&lng=${l.lng}&radius=${r}`
+        :'';
+
+    $('#rad').onchange=()=>nav();
+
+    const fs=await api('/farmers'+qs);
+
+    const m=L.map('map').setView(
+        l?[l.lat,l.lng]:[15.3173,75.7139],
+        l?10:7
+    );
+
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{
+        attribution:'© OpenStreetMap'
+    }).addTo(m);
+
+    const farmerLayer=L.layerGroup().addTo(m);
+
+    let userMarker=null;
+
+    if(l){
+        userMarker=L.circleMarker([l.lat,l.lng],{
+            radius:10,
+            color:'#fff',
+            weight:3,
+            fillColor:'#2563eb',
+            fillOpacity:1
+        }).addTo(m).bindPopup('<b>📍 Buyer location</b>');
+    }
+
+    function showFarmers(list){
+
+        farmerLayer.clearLayers();
+
+        const positions=[];
+
+        list.forEach(f=>{
+
+            const lat=Number(f.lat);
+            const lng=Number(f.lng);
+
+            if(!Number.isFinite(lat)||!Number.isFinite(lng)) return;
+
+            const pos=[lat,lng];
+            positions.push(pos);
+
+            L.circleMarker(pos,{
+                radius:11,
+                color:'#fff',
+                weight:3,
+                fillColor:'#2f9e44',
+                fillOpacity:1
+            })
+            .addTo(farmerLayer)
+            .bindPopup(`
+                <div style="min-width:180px">
+                    <h3 style="margin:0 0 8px;color:#2f6b3a">
+                        👨‍🌾 ${e(f.name)}
+                    </h3>
+                    📍 ${e(f.village)}, ${e(f.district)}
+                    <br><br>
+                    🥬 ${f.listings} active listing(s)
+                    <br>
+                    ⭐ ${f.ratingCount?f.ratingAvg:'New farmer'}
+                    <br>
+                    🚚 Delivery radius: ${f.radius||0} km
+                    ${f.distance!=null
+                        ?`<br>📏 ${f.distance} km away`
+                        :''}
+                    <br><br>
+                    <a href="#/farmer/${f.id}">View Farmer Profile →</a>
+                </div>
+            `);
+
+        });
+
+        return positions;
+    }
+
+    function renderCards(list){
+
+        $('#fl').innerHTML=list.length
+            ?list.map(f=>`
+                <a class="card" href="#/farmer/${f.id}"
+                   style="border-radius:15px">
+
+                    <div class="pad">
+                        <b>👨‍🌾 ${e(f.name)}</b>
+                        <div class="muted" style="margin-top:8px">
+                            📍 ${e(f.village)}, ${e(f.district)}
+                        </div>
+                        <div class="muted" style="margin-top:7px">
+                            ⭐ ${f.ratingCount?f.ratingAvg:'New'}
+                            · 🥬 ${f.listings} listing(s)
+                        </div>
+                        <div class="muted" style="margin-top:7px">
+                            ${f.distance!=null
+                                ?'📏 '+f.distance+' km away'
+                                :'📍 Location saved'}
+                        </div>
+                        <div style="margin-top:12px;color:#2f6b3a;font-weight:bold">
+                            View Farm →
+                        </div>
+                    </div>
+                </a>
+            `).join('')
+            :'<p class="muted">No matching farmers found.</p>';
+    }
+
+    function filterFarmers(){
+
+        const q=$('#fsearch').value.trim().toLowerCase();
+
+        const filtered=fs.filter(f=>
+            [f.name,f.village,f.district]
+                .some(v=>String(v||'').toLowerCase().includes(q))
+        );
+
+        renderCards(filtered);
+
+        const positions=showFarmers(filtered);
+
+        $('#mi').textContent=
+            `${filtered.length} farmer(s) found`+
+            (l?' within your selected search area.':
+            '. Share your location to see nearby distances.');
+
+        const bounds=[];
+
+        if(l) bounds.push([l.lat,l.lng]);
+
+        bounds.push(...positions);
+
+        if(bounds.length>1){
+            m.fitBounds(bounds,{padding:[35,35],maxZoom:13});
+        }else if(bounds.length===1){
+            m.setView(bounds[0],13);
+        }
+    }
+
+    $('#fsearch').oninput=filterFarmers;
+
+    filterFarmers();
+};
+
+
+
+
+
+/* =========================
+   AI ASSISTANT
+========================= */
+
+R.ai=async()=>{
+
+    if(!me){
+        location.hash='#/login';
+        return'';
+    }
+
+    return`
+    <div class="wrap" style="max-width:760px">
+
+        <h2>🤖 AI Farm Assistant</h2>
+
+        <div class="row" style="justify-content:flex-start">
+
+            <select id="mode" style="width:auto">
+
+                <option value="chat">Ask a question</option>
+                <option value="describe">Product description</option>
+                <option value="to_kn">English → Kannada</option>
+                <option value="to_en">Kannada → English</option>
+
+            </select>
+
+        </div>
+
+        <div class="chat" id="ch">
+
+            <div class="msg bot">
+                Hi! Ask about listing products or farming basics.
+                I may be wrong, so double-check important decisions with a local agriculture officer.
+            </div>
+
+        </div>
+
+        <form id="f" class="row">
+
+            <input name="text" placeholder="Type here..."
+            style="flex:1;margin:0" required>
+
+            <button class="btn">Send</button>
+
+        </form>
+
+    </div>
+    `;
+};
+
+R.ai.after=()=>sub('#f',async(d,f)=>{
+
+    const ch=$('#ch');
+
+    ch.innerHTML+=`<div class="msg me">${e(d.text)}</div>`;
+
+    f.reset();
+    ch.scrollTop=1e9;
+
+    let t;
+
+    try{
+
+        t=(
+            await api('/ai','POST',{
+                mode:$('#mode').value,
+                text:d.text
+            })
+        ).reply;
+
+    }catch(x){
+        t='⚠️ '+x.message;
+    }
+
+    ch.innerHTML+=`<div class="msg bot">${e(t)}</div>`;
+
+       ch.scrollTop=1e9;
+
+});
+
+/* =========================
+   APP ROUTER
+========================= */
+
+async function nav(){
+
+    const h=location.hash.replace(/^#\/?/,'').split('/');
+    const k=h[0]||'home';
+    const a=h[1];
+
+    if(tok&&!me){
+
+        try{
+            me=await api('/me');
+        }catch{
+            tok=null;
+        }
+
+    }
+
+    renderNav();
+
+    const fn=R[k]||R.home;
+
+    try{
+
+        $('#app').innerHTML=await fn(a);
+
+        if(fn.after)
+            fn.after(a);
+
+    }catch(x){
+
+        $('#app').innerHTML=`
+            <div class="wrap">
+                <div class="box">
+                    ⚠️ ${e(x.message)}
+                </div>
+            </div>
+        `;
+
+    }
+
+    scrollTo(0,0);
+
+}
+
+/* =========================
+   UPDATED FARMER & BUYER PORTALS
+========================= */
+
+// Updated navigation
+
+renderNav = function(){
+
+    const n = cart().length;
+
+    $('#nav').innerHTML = `
+        <a class="logo" href="#/">🌱 FarmConnect</a>
+
+        ${me ? `
+            <a href="#/market">Marketplace</a>
+            <a href="#/prices">🌾 Market Prices</a>
+            <a href="#/map">Map</a>
+            <a href="#/ai">AI Assistant</a>
+
+            ${me.role==='farmer'
+                ? `<a href="#/dash">Dashboard</a>`
+                : `<a href="#/dash">My Orders</a>
+                   <a href="#/cart">Cart (${n})</a>`
+            }
+
+            <a href="#/profile">${e(me.name.split(' ')[0])}</a>
+            <a href="#/" onclick="logout()">Logout</a>
+
+        ` : `
+            <a href="#/market">Marketplace</a>
+            <a href="#/prices">🌾 Market Prices</a>
+            <a href="#/map">Map</a>
+
+            <a class="btn alt sm" href="#/login">Login</a>
+
+            <a class="btn sm" href="#/register/farmer">
+                Join as Farmer
+            </a>
+
+            <a class="btn sm" href="#/register/buyer">
+                Join as Buyer
+            </a>
+        `}
+    `;
+};
+
+
+
+// Updated login page
+R.login = async role => {
+
+    // Main login selection page
+    if(role !== 'farmer' && role !== 'buyer'){
+
+        return `
+        <div class="portal-wrap">
+
+            <div class="portal-heading">
+                <h1>Welcome to FarmConnect 🌾</h1>
+                <p class="muted">
+                    Connecting farmers directly with buyers.
+                    Choose your portal to continue.
+                </p>
+            </div>
+
+            <div class="portal-grid">
+
+                <div class="portal-card">
+
+                    <div class="portal-icon">👨‍🌾</div>
+
+                    <h2>Farmer Portal</h2>
+
+                    <p>
+                        Sell your farm products directly to buyers.
+                        Manage your products, track orders and grow
+                        your farming business.
+                    </p>
+
+                    <a class="btn" href="#/login/farmer">
+                        Farmer Login
+                    </a>
+
+                    <a class="portal-register"
+                       href="#/register/farmer">
+                        New farmer? Create an account
+                    </a>
+
+                </div>
+
+                <div class="portal-card">
+
+                    <div class="portal-icon">🛒</div>
+
+                    <h2>Buyer Portal</h2>
+
+                    <p>
+                        Discover fresh products from nearby farms.
+                        Compare prices, place orders and buy directly
+                        from farmers.
+                    </p>
+
+                    <a class="btn" href="#/login/buyer">
+                        Buyer Login
+                    </a>
+
+                    <a class="portal-register"
+                       href="#/register/buyer">
+                        New buyer? Create an account
+                    </a>
+
+                </div>
+
+            </div>
+
+            <p class="muted" style="text-align:center;margin-top:25px">
+                Supporting local farmers. Bringing fresh food closer.
+            </p>
+
+        </div>
+        `;
+    }
+
+    // Individual login form
+    return `
+    <div class="box form">
+
+        <h2>
+            ${role==='farmer'
+                ? '👨‍🌾 Farmer Login'
+                : '🛒 Buyer Login'}
+        </h2>
+
+        <p class="muted">
+            Login to your ${role} account.
+        </p>
+
+        <form id="f">
+
+            <label>Email</label>
+            <input name="email" type="email" required>
+
+            <label>Password</label>
+            <input name="password" type="password" required>
+
+            <button class="btn" style="width:100%">
+                Login as ${role==='farmer'?'Farmer':'Buyer'}
+            </button>
+
+        </form>
+
+        <p class="muted">
+            New to FarmConnect?
+            <a href="#/register/${role}">
+                <u>Create ${role} account</u>
+            </a>
+        </p>
+
+        <p class="muted">
+            <a href="#/login">
+                <u>← Back to portal selection</u>
+            </a>
+        </p>
+
+    </div>
+    `;
+};
+
+
+// Login submission and role verification
+R.login.after = role => {
+
+    if(role !== 'farmer' && role !== 'buyer') return;
+
+    sub('#f', async d => {
+
+        const r = await api('/login','POST',d);
+
+        if(r.user.role !== role){
+            throw new Error(
+                `This account is registered as a ${r.user.role}. Please use the correct login.`
+            );
+        }
+
+        tok = localStorage.tok = r.token;
+        me = r.user;
+
+        renderNav();
+
+        location.hash =
+            role === 'farmer' ? '#/dash' : '#/market';
+
+    });
+
+};
+
+
+addEventListener('hashchange',nav);
+window.addEventListener('load', () => {
+    nav().catch(error => {
+        document.body.innerHTML = `
+            <h2>FarmConnect loading error</h2>
+            <pre>${error.stack || error.message}</pre>
+        `;
+    });
+});
+
+</script>
+</body>
+</html>
+

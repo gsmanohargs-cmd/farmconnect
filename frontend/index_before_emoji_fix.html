@@ -1,0 +1,2298 @@
+﻿
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FarmConnect – Direct Farm-to-Buyer Marketplace</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<style>
+:root{--g:#2f6b3a;--g2:#e8f3e6;--e:#8a6a3b;--bg:#fafaf6;--t:#1d2a1f;--m:#6b756c;--l:#e2e6dc}
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,system-ui,sans-serif;background:var(--bg);color:var(--t)}
+a{color:inherit;text-decoration:none}
+nav{display:flex;align-items:center;gap:18px;padding:14px 5vw;background:#fff;border-bottom:1px solid var(--l);position:sticky;top:0;z-index:999;flex-wrap:wrap}
+nav .logo{font-weight:800;font-size:20px;color:var(--g);margin-right:auto}
+nav a:hover{color:var(--g)}
+.btn{background:var(--g);color:#fff;border:0;padding:10px 18px;border-radius:10px;font-weight:600;cursor:pointer;display:inline-block;font-size:14px}
+.btn:hover{opacity:.9}
+.btn.alt{background:#fff;color:var(--g);border:1.5px solid var(--g)}
+.btn.sm{padding:6px 12px;font-size:13px}
+.btn.red{background:#b3402f}
+.hero{padding:90px 5vw;background:linear-gradient(135deg,#e8f3e6,#f6efdf);text-align:center}
+.hero h1{font-size:clamp(34px,6vw,60px);margin:0 0 12px;color:#1f4a2a}
+.hero p{font-size:19px;color:var(--m);margin:0 0 26px}
+.wrap{padding:36px 5vw;max-width:1200px;margin:auto}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:18px}
+.card,.box{background:#fff;border:1px solid var(--l);border-radius:14px;overflow:hidden;transition:.2s}
+a.card:hover{transform:translateY(-3px);box-shadow:0 8px 20px #0001}
+.box{padding:20px;margin-bottom:16px}
+.img{height:150px;background:var(--g2);display:flex;align-items:center;justify-content:center;font-size:56px}
+.img img{width:100%;height:100%;object-fit:cover}
+.pad{padding:14px}
+.muted{color:var(--m);font-size:13px;margin:4px 0}
+.row{display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap}
+.card .row{justify-content:space-between}
+.price{font-weight:700;color:var(--g)}
+.tag{font-size:12px;padding:3px 9px;border-radius:20px;background:var(--g2);color:var(--g)}
+.tag.no{background:#fbe4e0;color:#b3402f}
+input,select,textarea{width:100%;padding:10px 12px;border:1px solid #cfd6cb;border-radius:9px;font:inherit;margin:4px 0 10px;background:#fff}
+label{font-size:13px;font-weight:600}
+.form{max-width:440px;margin:40px auto}
+
+/* FARMER AND BUYER LOGIN PORTALS */
+
+.portal-wrap{
+    max-width:950px;
+    margin:45px auto;
+    padding:20px;
+}
+
+.portal-heading{
+    text-align:center;
+    margin-bottom:35px;
+}
+
+.portal-heading h1{
+    color:var(--g);
+    font-size:clamp(28px,4vw,40px);
+    margin-bottom:10px;
+}
+
+.portal-grid{
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:25px;
+}
+
+.portal-card{
+    background:#fff;
+    border:1px solid var(--l);
+    border-radius:18px;
+    padding:35px 25px;
+    text-align:center;
+    transition:.2s;
+}
+
+.portal-card:hover{
+    transform:translateY(-5px);
+    box-shadow:0 10px 25px #0001;
+    border-color:var(--g);
+}
+
+.portal-icon{
+    font-size:65px;
+    margin-bottom:15px;
+}
+
+.portal-card h2{
+    color:var(--g);
+    margin-bottom:10px;
+}
+
+.portal-card p{
+    color:var(--m);
+    line-height:1.6;
+    min-height:65px;
+}
+
+.portal-card .btn{
+    width:100%;
+    margin-top:12px;
+}
+
+.portal-register{
+    display:block;
+    margin-top:18px;
+    font-size:13px;
+    color:var(--g);
+    text-decoration:underline;
+}
+
+@media(max-width:650px){
+    .portal-grid{
+        grid-template-columns:1fr;
+    }
+
+    .portal-card{
+        padding:25px 20px;
+    }
+}
+
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:0 12px}
+.three{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px}
+.stat{font-size:28px;font-weight:800;color:var(--g)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+td,th{padding:9px 6px;border-bottom:1px solid var(--l);text-align:left}
+#map{height:480px;border-radius:14px;border:1px solid var(--l)}
+#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#1d2a1f;color:#fff;padding:10px 18px;border-radius:10px;opacity:0;transition:.3s;z-index:9999}
+.chat{height:340px;overflow:auto;background:#fff;border:1px solid var(--l);border-radius:12px;padding:12px;margin-bottom:10px}
+.msg{padding:8px 12px;border-radius:10px;margin:6px 0;max-width:85%;white-space:pre-wrap}
+.me{background:var(--g);color:#fff;margin-left:auto}
+.bot{background:var(--g2)}
+footer{background:#1f4a2a;color:#cfe3cf;padding:30px 5vw;margin-top:40px;font-size:14px}
+h2{margin-top:0}
+
+/* =========================
+   PREMIUM FARMCONNECT PRODUCT CARDS
+========================= */
+
+.fc-product-card {
+    display: block;
+    border-radius: 20px;
+    background: #fff;
+    border: 1px solid #e4ecdf;
+    overflow: hidden;
+    transition: transform .3s ease, box-shadow .3s ease;
+}
+
+.fc-product-card:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 18px 35px rgba(35,85,45,.15);
+}
+
+.fc-product-image {
+    height: 205px;
+    position: relative;
+    overflow: hidden;
+    background: #e8f3e6;
+}
+
+.fc-product-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform .5s ease;
+}
+
+.fc-product-card:hover .fc-product-image img {
+    transform: scale(1.08);
+}
+
+.fc-product-fallback {
+    width: 100%;
+    height: 100%;
+    align-items: center;
+    justify-content: center;
+    font-size: 65px;
+}
+
+.fc-product-category {
+    position: absolute;
+    top: 13px;
+    left: 13px;
+    background: white;
+    color: #28613e;
+    padding: 7px 13px;
+    border-radius: 25px;
+    font-size: 11px;
+    font-weight: 800;
+    box-shadow: 0 3px 10px #0001;
+}
+
+.fc-product-content h3 {
+    margin: 0 0 10px;
+    color: #173c2b;
+    font-size: 19px;
+}
+
+.fc-farmer-name {
+    color: #426a4b;
+    font-size: 13px;
+    margin: 8px 0;
+    font-weight: 600;
+}
+
+.fc-product-bottom {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-top: 18px;
+}
+
+.fc-product-price {
+    font-size: 22px;
+    font-weight: 800;
+    color: #286b3c;
+}
+
+.fc-product-card .pad {
+    padding: 18px;
+}
+
+@media(max-width:500px) {
+    .fc-product-image {
+        height: 180px;
+    }
+}
+</style>
+</head>
+
+<body>
+<nav id="nav"></nav>
+<main id="app"></main>
+<footer>ðŸŒ¾ FarmConnect â€” built for the Agriculture &amp; Rural Innovation hackathon. Connecting farmers directly with buyers.</footer>
+<div id="toast"></div>
+
+<script>
+const $=s=>document.querySelector(s),
+e=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+let me=null,tok=localStorage.tok,editing=null;
+
+const EM={
+    Vegetables:'ðŸ¥¬',
+    Fruits:'ðŸŽ',
+    Grains:'ðŸŒ¾',
+    Pulses:'ðŸ«˜',
+    Dairy:'ðŸ¥›',
+    Spices:'ðŸŒ¶ï¸',
+    Other:'ðŸ§º'
+};
+
+const CATS=Object.keys(EM);
+
+const api=async(p,m='GET',b)=>{
+    const r=await fetch('/api'+p,{
+        method:m,
+        headers:{
+            'Content-Type':'application/json',
+            ...(tok?{Authorization:'Bearer '+tok}:{})
+        },
+        body:b?JSON.stringify(b):undefined
+    });
+
+    const d=await r.json().catch(()=>({}));
+
+    if(!r.ok)throw new Error(d.error||'Request failed');
+
+    return d;
+};
+
+const toast=t=>{
+    const x=$('#toast');
+    x.textContent=t;
+    x.style.opacity=1;
+    setTimeout(()=>x.style.opacity=0,2600);
+};
+
+const cart=()=>JSON.parse(localStorage.cart||'[]');
+const setCart=c=>{
+    localStorage.cart=JSON.stringify(c);
+    renderNav();
+};
+
+const loc=()=>JSON.parse(localStorage.loc||'null');
+
+const myLoc=()=>loc()||(me&&me.lat!=null?{lat:me.lat,lng:me.lng}:null);
+
+const getGeo=()=>new Promise((ok,no)=>
+    navigator.geolocation
+    ?navigator.geolocation.getCurrentPosition(p=>{
+        const l={
+            lat:+p.coords.latitude.toFixed(5),
+            lng:+p.coords.longitude.toFixed(5)
+        };
+        localStorage.loc=JSON.stringify(l);
+        ok(l);
+    },()=>no(new Error('Location permission denied')),{timeout:10000})
+    :no(new Error('Geolocation not supported'))
+);
+
+const fd=f=>Object.fromEntries(new FormData(f));
+
+const sub=(id,fn)=>$(id).onsubmit=async ev=>{
+    ev.preventDefault();
+    try{
+        await fn(fd(ev.target),ev.target);
+    }catch(x){
+        toast(x.message);
+    }
+};
+
+
+/* =========================
+   NAVIGATION BAR
+========================= */
+
+function renderNav(){
+
+    const n=cart().length;
+
+    $('#nav').innerHTML=`
+        <a class="logo" href="#/">ðŸŒ± FarmConnect</a>
+
+        ${me?`
+
+            <a href="#/market">Marketplace</a>
+            <a href="#/map">Map</a>
+            <a href="#/ai">AI Assistant</a>
+
+            ${me.role==='farmer'
+                ?`<a href="#/dash">Dashboard</a>`
+                :`<a href="#/dash">My Orders</a>
+                  <a href="#/cart">Cart (${n})</a>`
+            }
+
+            <a href="#/profile">${e(me.name.split(' ')[0])}</a>
+            <a href="#/" onclick="logout()">Logout</a>
+
+        `:`
+
+            <a href="#/market">Marketplace</a>
+            <a href="#/map">Map</a>
+
+            <a class="btn alt sm" href="#/login/farmer">
+                Farmer Login
+            </a>
+
+            <a class="btn alt sm" href="#/login/buyer">
+                Buyer Login
+            </a>
+
+            <a class="btn sm" href="#/register/farmer">
+                Join as Farmer
+            </a>
+
+            <a class="btn sm" href="#/register/buyer">
+                Join as Buyer
+            </a>
+
+        `}
+    `;
+}
+
+function logout(){
+    localStorage.removeItem('tok');
+    tok=me=null;
+    renderNav();
+    location.hash='#/';
+}
+
+
+/* =========================
+   PRODUCT CARD
+========================= */
+
+const PRODUCT_PHOTOS = {
+    Vegetables: 'https://images.unsplash.com/photo-1540420773420-3366772f4999?auto=format&fit=crop&w=900&q=85',
+    Fruits: 'https://images.unsplash.com/photo-1619566636858-adf3ef46400b?auto=format&fit=crop&w=900&q=85',
+    Grains: 'https://images.unsplash.com/photo-1574323347407-f5e1ad6d020b?auto=format&fit=crop&w=900&q=85',
+    Pulses: 'https://images.unsplash.com/photo-1515543904379-3d757a8f4b3f?auto=format&fit=crop&w=900&q=85',
+    Dairy: 'https://images.unsplash.com/photo-1563636619-e9143da7973b?auto=format&fit=crop&w=900&q=85',
+    Spices: 'https://images.unsplash.com/photo-1596040033229-a9821ebd058d?auto=format&fit=crop&w=900&q=85',
+    Other: 'https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=900&q=85'
+};
+
+const card = p => {
+    const photo = p.image || PRODUCT_PHOTOS[p.category] || '';
+
+    return `
+    <a class="card fc-product-card" href="#/product/${p.id}">
+
+        <div class="img fc-product-image">
+
+            ${photo ? `
+                <img
+                    src="${e(photo)}"
+                    alt="${e(p.name)}"
+                    loading="lazy"
+                    onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"
+                >
+            ` : ''}
+
+            <div class="fc-product-fallback"
+                 style="display:${photo ? 'none' : 'flex'}">
+                ${EM[p.category] || '🧺'}
+            </div>
+
+            <span class="fc-product-category">
+                ${e(p.category || 'Fresh Produce')}
+            </span>
+
+        </div>
+
+        <div class="pad fc-product-content">
+
+            <h3>${e(p.name)}</h3>
+
+            <p class="fc-farmer-name">
+                👨‍🌾 ${e(p.farmer_name || 'Local Farmer')}
+            </p>
+
+            <p class="muted">
+                📍 ${e(p.village || '')}
+                ${p.distance != null ? ` · ${p.distance} km` : ''}
+            </p>
+
+            ${p.in_radius === true
+                ? '<span class="tag">✅ Delivers to you</span>'
+                : p.in_radius === false
+                    ? '<span class="tag no">Outside delivery radius</span>'
+                    : ''
+            }
+
+            <div class="fc-product-bottom">
+
+                <div>
+                    <span class="fc-product-price">₹${p.price}</span>
+                    <span class="muted"> / ${e(p.unit)}</span>
+                </div>
+
+                <span class="tag ${p.qty > 0 ? '' : 'no'}">
+                    ${p.qty > 0
+                        ? p.qty + ' ' + e(p.unit) + ' left'
+                        : 'Sold out'
+                    }
+                </span>
+
+            </div>
+
+        </div>
+
+    </a>
+    `;
+};
+const geoBtn=`
+<button type="button" class="btn alt sm"
+onclick="getGeo().then(l=>{
+    document.querySelector('[name=lat]').value=l.lat;
+    document.querySelector('[name=lng]').value=l.lng;
+    toast('Location captured')
+}).catch(x=>toast(x.message))">
+ðŸ“ Use my location
+</button>
+`;
+
+const R={};
+
+
+/* =========================
+   HOME PAGE
+========================= */
+
+
+
+R.home = async () => {
+    const ps = await api('/products').catch(() => []);
+
+    return `
+    <style>
+        .fc-home {
+            color: #173c2b;
+            overflow: hidden;
+        }
+
+        .fc-hero {
+            position: relative;
+            padding: 75px 7%;
+            background:
+                radial-gradient(circle at 85% 20%, #d8edc8 0, transparent 35%),
+                linear-gradient(120deg, #f1f7e9, #e1efd9);
+            border-radius: 0 0 35px 35px;
+            display: grid;
+            grid-template-columns: 1.1fr .9fr;
+            align-items: center;
+            gap: 35px;
+        }
+
+        .fc-tag {
+            display: inline-block;
+            background: #dcebd3;
+            color: #28613e;
+            padding: 9px 16px;
+            border-radius: 30px;
+            font-size: 13px;
+            font-weight: 700;
+            margin-bottom: 20px;
+        }
+
+        .fc-hero h1 {
+            font-size: clamp(38px, 5vw, 65px);
+            line-height: 1.08;
+            margin: 0 0 20px;
+            color: #173c2b;
+            max-width: 700px;
+        }
+
+        .fc-hero p {
+            font-size: 17px;
+            line-height: 1.8;
+            color: #526c59;
+            max-width: 560px;
+        }
+
+        .fc-actions {
+            display: flex;
+            gap: 13px;
+            flex-wrap: wrap;
+            margin-top: 28px;
+        }
+
+        .fc-actions .btn {
+            padding: 14px 23px;
+            border-radius: 12px;
+            font-weight: 700;
+        }
+
+        /* Farmer photo animation */
+        .fc-art {
+            position: relative;
+            height: 430px;
+            border-radius: 30px;
+            overflow: hidden;
+            box-shadow: 0 22px 55px rgba(30,70,40,.2);
+            animation: farmerFloat 4s ease-in-out infinite;
+            background: #dcebd3;
+        }
+
+        .fc-art img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: center;
+            display: block;
+            transition: transform 1s ease;
+        }
+
+        .fc-art:hover img {
+            transform: scale(1.07);
+        }
+
+        .fc-art::after {
+            content: "";
+            position: absolute;
+            inset: 35% 0 0;
+            background: linear-gradient(transparent, rgba(10,40,20,.8));
+            pointer-events: none;
+        }
+
+        .fc-photo-caption {
+            position: absolute;
+            z-index: 2;
+            bottom: 25px;
+            left: 25px;
+            right: 20px;
+            color: white;
+        }
+
+        .fc-photo-caption strong {
+            display: block;
+            font-size: 25px;
+            margin-bottom: 7px;
+        }
+
+        .fc-photo-caption span {
+            font-size: 14px;
+            color: #e5f5e5;
+        }
+
+        @keyframes farmerFloat {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .fc-section {
+            max-width: 1200px;
+            margin: auto;
+            padding: 55px 22px;
+        }
+
+        .fc-section h2 {
+            font-size: 30px;
+            color: #173c2b;
+            margin-bottom: 10px;
+        }
+
+        .fc-subtitle {
+            color: #718071;
+            margin-bottom: 28px;
+        }
+
+        .fc-benefits {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 18px;
+            margin-top: 25px;
+        }
+
+        .fc-benefit {
+            background: #f5f8f1;
+            border: 1px solid #e4ecdf;
+            padding: 25px;
+            border-radius: 18px;
+            transition: transform .2s, box-shadow .2s;
+        }
+
+        .fc-benefit:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 28px rgba(30,70,40,.09);
+        }
+
+        .fc-benefit .fc-icon {
+            font-size: 35px;
+            margin-bottom: 13px;
+        }
+
+        .fc-benefit h3 {
+            margin: 0 0 10px;
+            color: #245638;
+        }
+
+        .fc-benefit p {
+            color: #68786b;
+            line-height: 1.7;
+            margin: 0;
+        }
+
+        .fc-banner {
+            background: linear-gradient(120deg, #174b32, #286a43);
+            color: white;
+            padding: 38px;
+            border-radius: 23px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .fc-banner h2 {
+            color: white;
+            margin: 0 0 10px;
+        }
+
+        .fc-banner p {
+            color: #d9eadc;
+            margin: 0;
+        }
+
+        .fc-banner .btn {
+            background: white;
+            color: #205638;
+            padding: 14px 22px;
+            border-radius: 12px;
+            font-weight: 700;
+        }
+
+        @media(max-width:700px) {
+            .fc-hero {
+                grid-template-columns: 1fr;
+                padding: 45px 23px;
+            }
+
+            .fc-art {
+                height: 350px;
+            }
+
+            .fc-benefits {
+                grid-template-columns: 1fr;
+            }
+
+            .fc-section {
+                padding: 35px 18px;
+            }
+
+            .fc-banner {
+                padding: 25px;
+            }
+        }
+
+        @media(prefers-reduced-motion: reduce) {
+            .fc-art {
+                animation: none;
+            }
+        }
+    </style>
+
+    <div class="fc-home">
+
+        <section class="fc-hero">
+            <div>
+                <span class="fc-tag">ðŸŒ± FARMCONNECT Â· FARM TO HOME</span>
+
+                <h1>
+                    Farmers are the
+                    <span style="color:#43844d">Backbone of India.</span>
+                </h1>
+
+                <p>
+                    From the hands that grow our food to the homes
+                    that receive it. Empowering farmers with fair
+                    opportunities and connecting buyers directly
+                    with fresh produce.
+                </p>
+
+                <div class="fc-actions">
+                    <a class="btn" href="#/register/buyer">
+                        Explore Fresh Produce â†’
+                    </a>
+
+                    <a class="btn alt" href="#/register/farmer">
+                        ðŸ‘¨â€ðŸŒ¾ Join as Farmer
+                    </a>
+                </div>
+            </div>
+
+            <div class="fc-art">
+                <img
+                    src="https://www.vasudhaagribiotech.com/images/farmer-field.jpg"
+                    alt="Indian farmer standing proudly in a green farm"
+                    onerror="this.style.display='none';this.parentElement.style.background='linear-gradient(135deg,#c9dfb8,#628c53)'"
+                >
+
+                <div class="fc-photo-caption">
+                    <strong>Salute to our Farmers ðŸ‡®ðŸ‡³</strong>
+                    <span>They grow our food. They grow our nation.</span>
+                </div>
+            </div>
+        </section>
+
+        <section class="fc-section">
+            <h2>Fresh from local farms ðŸ¥¬</h2>
+            <p class="fc-subtitle">
+                Discover products listed directly by farmers.
+            </p>
+
+            <div class="grid">
+                ${
+                    ps.slice(0,4).map(card).join('') ||
+                    '<p class="muted">No listings yet. Farmers can add the first one!</p>'
+                }
+            </div>
+
+            <div style="text-align:center;margin-top:25px">
+                <a class="btn" href="#/market">
+                    Explore All Products â†’
+                </a>
+            </div>
+        </section>
+
+        <section class="fc-section">
+            <h2>How FarmConnect works</h2>
+            <p class="fc-subtitle">
+                Three simple steps. One stronger farming ecosystem.
+            </p>
+
+            <div class="fc-benefits">
+                <div class="fc-benefit">
+                    <div class="fc-icon">ðŸ‘¨â€ðŸŒ¾</div>
+                    <h3>1. Farmers list produce</h3>
+                    <p>Farmers add products, prices, quantities and photos.</p>
+                </div>
+
+                <div class="fc-benefit">
+                    <div class="fc-icon">ðŸ”</div>
+                    <h3>2. Buyers discover</h3>
+                    <p>Buyers explore fresh produce, compare prices and discover farmers nearby.</p>
+                </div>
+
+                <div class="fc-benefit">
+                    <div class="fc-icon">ðŸšš</div>
+                    <h3>3. Direct ordering</h3>
+                    <p>Buyers place orders and farmers manage acceptance and delivery.</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="fc-section">
+            <div class="fc-benefits">
+                <div class="fc-benefit">
+                    <div class="fc-icon">ðŸ’š</div>
+                    <h3>Fair opportunities</h3>
+                    <p>Help farmers reach buyers directly and showcase their products.</p>
+                </div>
+
+                <div class="fc-benefit">
+                    <div class="fc-icon">ðŸ“</div>
+                    <h3>Nearby farm discovery</h3>
+                    <p>Explore farmers and their locations through our interactive map.</p>
+                </div>
+
+                <div class="fc-benefit">
+                    <div class="fc-icon">ðŸ¤–</div>
+                    <h3>AI-powered assistance</h3>
+                    <p>Get agricultural guidance, product descriptions and Kannada-English translation support.</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="fc-section">
+            <div class="fc-banner">
+                <div>
+                    <h2>Let's grow together ðŸŒ±</h2>
+                    <p>
+                        Support local farmers. Discover fresh food.
+                        Be part of a better agricultural future.
+                    </p>
+                </div>
+
+                <a class="btn" href="#/login">
+                    Get Started â†’
+                </a>
+            </div>
+        </section>
+
+    </div>
+    `;
+};
+
+
+
+/* =========================
+   REGISTRATION
+========================= */
+
+R.register=async role=>`
+<div class="box form">
+
+    <h2>Join as ${e(role)}</h2>
+
+    <form id="f">
+
+        <div class="cols">
+            <div>
+                <label>Name</label>
+                <input name="name" required>
+            </div>
+
+            <div>
+                <label>Phone (10 digits)</label>
+                <input name="phone" pattern="\\d{10}" required>
+            </div>
+        </div>
+
+        <label>Email</label>
+        <input name="email" type="email" required>
+
+        <label>Password (6+)</label>
+        <input name="password" type="password" minlength="6" required>
+
+        <div class="cols">
+            <div>
+                <label>Village${role==='farmer'?'':' (optional)'}</label>
+                <input name="village" ${role==='farmer'?'required':''}>
+            </div>
+
+            <div>
+                <label>District${role==='farmer'?'':' (optional)'}</label>
+                <input name="district" ${role==='farmer'?'required':''}>
+            </div>
+
+            <div>
+                <label>Latitude</label>
+                <input name="lat" step="any">
+            </div>
+
+            <div>
+                <label>Longitude</label>
+                <input name="lng" step="any">
+            </div>
+        </div>
+
+        ${geoBtn}
+
+        <p class="muted">
+            Location powers nearby discovery. Leave blank if unsure; it is never guessed.
+        </p>
+
+        <button class="btn" style="width:100%">
+            Create account
+        </button>
+
+    </form>
+
+    <p class="muted">
+        Already registered?
+        <a href="#/login/${role}"><u>Login as ${role}</u></a>
+    </p>
+
+    <p class="muted">
+        Want to join as a ${role==='farmer'?'buyer':'farmer'}?
+        <a href="#/register/${role==='farmer'?'buyer':'farmer'}">
+            <u>Register here</u>
+        </a>
+    </p>
+
+</div>
+`;
+
+R.register.after=role=>sub('#f',async d=>{
+    const r=await api('/register','POST',{...d,role});
+
+    tok=localStorage.tok=r.token;
+    me=r.user;
+
+    renderNav();
+    location.hash='#/dash';
+});
+
+
+/* =========================
+   SEPARATE FARMER / BUYER LOGIN
+========================= */
+
+R.login = async role => {
+
+    // Show two portal cards when opening #/login
+    if (role !== 'farmer' && role !== 'buyer') {
+        return `
+        <div class="portal-wrap">
+
+            <div class="portal-heading">
+                <h1>Welcome to FarmConnect ðŸŒ¾</h1>
+                <p>Choose your portal to continue</p>
+            </div>
+
+            <div class="portal-grid">
+
+                <div class="portal-card">
+                    <div class="portal-icon">ðŸ‘¨â€ðŸŒ¾</div>
+                    <h2>Farmer Portal</h2>
+                    <p>Sell your farm products directly to buyers at fair prices.</p>
+
+                    <a class="btn" href="#/login/farmer">
+                        Farmer Login
+                    </a>
+
+                    <a class="portal-register" href="#/register/farmer">
+                        Register as Farmer
+                    </a>
+                </div>
+
+                <div class="portal-card">
+                    <div class="portal-icon">ðŸ›’</div>
+                    <h2>Buyer Portal</h2>
+                    <p>Discover fresh farm products and buy directly from farmers.</p>
+
+                    <a class="btn alt" href="#/login/buyer">
+                        Buyer Login
+                    </a>
+
+                    <a class="portal-register" href="#/register/buyer">
+                        Register as Buyer
+                    </a>
+                </div>
+
+            </div>
+        </div>
+        `;
+    }
+
+    // Role-specific login form
+    return `
+    <div class="box form">
+
+        <h2>
+            ${role === 'farmer' ? 'ðŸ‘¨â€ðŸŒ¾ Farmer Login' : 'ðŸ›’ Buyer Login'}
+        </h2>
+
+        <p class="muted">
+            Login to your ${role} account.
+        </p>
+
+        <form id="f">
+
+            <label>Email</label>
+            <input name="email" type="email" required>
+
+            <label>Password</label>
+            <input name="password" type="password" required>
+
+            <button class="btn" style="width:100%">
+                Login as ${role === 'farmer' ? 'Farmer' : 'Buyer'}
+            </button>
+
+        </form>
+
+        <p class="muted">
+            New to FarmConnect?
+            <a href="#/register/${role}">
+                <u>Create ${role} account</u>
+            </a>
+        </p>
+
+        <p class="muted">
+            <a href="#/login/${role === 'farmer' ? 'buyer' : 'farmer'}">
+                <u>Login as ${role === 'farmer' ? 'Buyer' : 'Farmer'} instead</u>
+            </a>
+        </p>
+
+    </div>
+    `;
+};
+
+
+
+/* Check that the account type matches the selected login */
+
+R.login.after=role=>{
+
+    if(role!=='farmer'&&role!=='buyer')return;
+
+    sub('#f',async d=>{
+
+        const r=await api('/login','POST',d);
+
+        if(r.user.role!==role){
+
+            throw new Error(
+                `This account is registered as a ${r.user.role}. Please use the correct login.`
+            );
+
+        }
+
+        tok=localStorage.tok=r.token;
+        me=r.user;
+
+        renderNav();
+
+        location.hash=role==='farmer'?'#/dash':'#/market';
+
+    });
+
+};
+
+
+/* =========================
+   MARKETPLACE
+========================= */
+
+R.market=async()=>`
+<div class="wrap">
+
+    <h2>Marketplace</h2>
+
+    <form id="f" class="box cols">
+
+        <div>
+            <label>Search</label>
+            <input name="q" placeholder="tomato, mango...">
+        </div>
+
+        <div>
+            <label>Category</label>
+            <select name="category">
+                <option value="">All</option>
+                ${CATS.map(c=>`<option>${c}</option>`).join('')}
+            </select>
+        </div>
+
+        <div>
+            <label>Min â‚¹</label>
+            <input name="min" type="number" min="0">
+        </div>
+
+        <div>
+            <label>Max â‚¹</label>
+            <input name="max" type="number" min="0">
+        </div>
+
+        <div>
+            <label>Sort</label>
+            <select name="sort">
+                <option value="new">Newest</option>
+                <option value="price_asc">Price â†‘</option>
+                <option value="price_desc">Price â†“</option>
+                <option value="distance">Nearest</option>
+            </select>
+        </div>
+
+        <div>
+            <label>Within km</label>
+            <input name="radius" type="number" min="1" placeholder="any">
+        </div>
+
+    </form>
+
+    <p class="muted" id="lc"></p>
+    <div class="grid" id="res"></div>
+
+</div>
+`;
+
+R.market.after=()=>{
+
+    const f=$('#f');
+
+    const go=async()=>{
+
+        const d=fd(f),l=myLoc();
+
+        $('#lc').innerHTML=l
+            ?`Using your location (${l.lat}, ${l.lng}). <a href="#/profile"><u>change</u></a>`
+            :`<a href="#" id="gl"><u>ðŸ“ Share location</u></a> to sort and filter by distance.`;
+
+        if($('#gl')){
+            $('#gl').onclick=ev=>{
+                ev.preventDefault();
+                getGeo().then(go).catch(x=>toast(x.message));
+            };
+        }
+
+        const qs=new URLSearchParams(
+            Object.entries(d).filter(([k,v])=>v)
+        );
+
+        if(l){
+            qs.set('lat',l.lat);
+            qs.set('lng',l.lng);
+        }else{
+            qs.delete('sort');
+            qs.delete('radius');
+        }
+
+        try{
+            const ps=await api('/products?'+qs);
+            $('#res').innerHTML=ps.map(card).join('')||'<p class="muted">No products match.</p>';
+        }catch(x){
+            toast(x.message);
+        }
+    };
+
+    f.oninput=go;
+
+    f.onsubmit=ev=>{
+        ev.preventDefault();
+        go();
+    };
+
+    go();
+};
+
+
+/* =========================
+   PRODUCT DETAILS
+========================= */
+
+R.product=async id=>{
+
+    const p=await api('/products/'+id);
+    window._p=p;
+
+    return`
+    <div class="wrap three">
+
+        <div class="card">
+            <div class="img" style="height:320px">
+                ${p.image?`<img src="${p.image}">`:EM[p.category]||'ðŸ§º'}
+            </div>
+        </div>
+
+        <div>
+
+            <h1>${e(p.name)}</h1>
+
+            <span class="tag">${e(p.category)}</span>
+
+            <p>${e(p.description)||'<span class="muted">No description</span>'}</p>
+
+            <p class="price" style="font-size:24px">
+                â‚¹${p.price} / ${e(p.unit)}
+            </p>
+
+            <p>
+                ${p.qty>0&&p.available
+                    ?`<span class="tag">${p.qty} ${e(p.unit)} available</span>`
+                    :'<span class="tag no">Not available</span>'
+                }
+            </p>
+
+            <p>
+                ðŸ‘¨â€ðŸŒ¾
+                <a href="#/farmer/${p.farmer_id}">
+                    <u>${e(p.farmer_name)}</u>
+                </a>
+                Â· ${e(p.village||'')}, ${e(p.district||'')}
+            </p>
+
+            ${me?.role==='buyer'&&p.qty>0
+                ?`
+                    <label>Quantity (${e(p.unit)})</label>
+                    <input id="q" type="number" min="0.5" step="0.5" max="${p.qty}" value="1">
+                    <div class="row" style="justify-content:flex-start">
+                        <button class="btn" onclick="addCart()">Add to cart</button>
+                    </div>
+                `
+                :me
+                    ?''
+                    :'<a class="btn" href="#/login/buyer">Buyer Login to order</a>'
+            }
+
+        </div>
+
+    </div>
+    `;
+};
+
+function addCart(){
+
+    const p=window._p;
+    const q=+$('#q').value;
+
+    if(!(q>0)||q>p.qty)
+        return toast('Enter a quantity up to '+p.qty);
+
+    const c=cart();
+    const x=c.find(i=>i.id==p.id);
+
+    if(x)
+        x.qty=Math.min(p.qty,x.qty+q);
+    else
+        c.push({
+            id:p.id,
+            name:p.name,
+            unit:p.unit,
+            price:p.price,
+            qty:q
+        });
+
+    setCart(c);
+    toast('Added to cart');
+}
+
+
+/* =========================
+   FARMER PROFILE
+========================= */
+
+R.farmer=async id=>{
+
+    const f=await api('/farmers/'+id);
+
+    return`
+    <div class="wrap">
+
+        <div class="box">
+
+            <h1>ðŸ‘¨â€ðŸŒ¾ ${e(f.name)}</h1>
+
+            <p>${e(f.village)}, ${e(f.district)}</p>
+
+            <p>
+                ${f.ratingCount?'â­ '+f.ratingAvg+' ('+f.ratingCount+' reviews)':'No reviews yet'}
+                ${f.demo?' Â· <span class="tag">demo location</span>':''}
+                Â· delivers within ${f.radius} km
+            </p>
+
+            <p>
+                ${f.phone?'ðŸ“ž '+e(f.phone):'<span class="muted">Login to see contact</span>'}
+            </p>
+
+        </div>
+
+        <div class="grid">
+            ${f.products.map(p=>card({...p,farmer_name:f.name,village:f.village})).join('')||'<p class="muted">No active listings.</p>'}
+        </div>
+
+        <h2 style="margin-top:30px">Reviews</h2>
+
+        ${f.reviews.map(r=>`
+            <div class="box">
+                ${'â­'.repeat(r.rating)}
+                <b>${e(r.buyer_name)}</b>
+                <p>${e(r.comment)}</p>
+            </div>
+        `).join('')||'<p class="muted">No reviews yet.</p>'}
+
+    </div>
+    `;
+};
+
+
+/* =========================
+   CART
+========================= */
+
+R.cart=async()=>{
+
+    const c=cart();
+    const t=c.reduce((s,i)=>s+i.qty*i.price,0);
+
+    return`
+    <div class="wrap">
+
+        <h2>Your cart</h2>
+
+        ${c.length
+            ?`
+                <div class="box">
+
+                    <table>
+                        ${c.map((i,n)=>`
+                            <tr>
+                                <td>${e(i.name)}</td>
+                                <td>${i.qty} ${e(i.unit)} Ã— â‚¹${i.price}</td>
+                                <td>â‚¹${(i.qty*i.price).toFixed(2)}</td>
+                                <td>
+                                    <button class="btn red sm" onclick="rm(${n})">âœ•</button>
+                                </td>
+                            </tr>
+                        `).join('')}
+                    </table>
+
+                    <h3>Total â‚¹${t.toFixed(2)}</h3>
+
+                    <button class="btn" onclick="checkout()">Place order</button>
+
+                </div>
+            `
+            :`
+                <p class="muted">
+                    Cart is empty.
+                    <a href="#/market"><u>Browse the marketplace</u></a>
+                </p>
+            `
+        }
+
+    </div>
+    `;
+};
+
+const rm=n=>{
+    const c=cart();
+    c.splice(n,1);
+    setCart(c);
+    nav();
+};
+
+async function checkout(){
+
+    try{
+
+        await api('/orders','POST',{
+            items:cart().map(i=>({
+                product_id:i.id,
+                qty:i.qty
+            }))
+        });
+
+        setCart([]);
+        toast('Order placed!');
+        location.hash='#/dash';
+
+    }catch(x){
+        toast(x.message);
+    }
+}
+
+
+/* =========================
+   ORDERS
+========================= */
+
+const ordersTable=(os,farmer)=>`
+<table>
+
+    <tr>
+        <th>#</th>
+        <th>Item</th>
+        <th>${farmer?'Buyer':'Farmer'}</th>
+        <th>Total</th>
+        <th>Status</th>
+        <th></th>
+    </tr>
+
+    ${os.map(o=>`
+        <tr>
+            <td>${o.id}</td>
+            <td>${e(o.pname)} ${o.qty} ${e(o.unit)}</td>
+            <td>
+                ${e(o.other_name)}
+                ${farmer&&o.other_phone?'<br><small>'+e(o.other_phone)+'</small>':''}
+            </td>
+            <td>â‚¹${o.total}</td>
+            <td><span class="tag">${o.status}</span></td>
+            <td>${act(o,farmer)}</td>
+        </tr>
+    `).join('')||'<tr><td colspan="6" class="muted">No orders yet</td></tr>'}
+
+</table>
+`;
+
+const NEXT={
+    Pending:['Accepted','Rejected'],
+    Accepted:['Out for Delivery'],
+    'Out for Delivery':['Delivered']
+};
+
+const act=(o,f)=>f
+    ?(NEXT[o.status]||[]).map(s=>`
+        <button class="btn sm ${s==='Rejected'?'red':''}"
+        onclick="setSt(${o.id},'${s}')">
+            ${s==='Accepted'?'Accept':s==='Rejected'?'Reject':'â†’ '+s}
+        </button>
+    `).join(' ')
+    :o.status==='Delivered'
+        ?(o.reviewed
+            ?'<span class="tag">Reviewed â­</span>'
+            :`<button class="btn sm" onclick="review(${o.id})">â­ Review</button>`)
+        :o.status==='Pending'
+            ?`<button class="btn red sm" onclick="setSt(${o.id},'Cancelled')">Cancel</button>`
+            :'';
+
+async function setSt(id,s){
+
+    try{
+        await api(`/orders/${id}/status`,'PUT',{status:s});
+        toast('Updated');
+        nav();
+    }catch(x){
+        toast(x.message);
+    }
+}
+
+async function review(id){
+
+    const r=+prompt('Rate the farmer 1-5 stars');
+
+    if(!(r>=1&&r<=5))
+        return toast('Enter 1 to 5');
+
+    const c=prompt('Write a short review (optional)')||'';
+
+    try{
+        await api('/reviews','POST',{
+            order_id:id,
+            rating:r,
+            comment:c
+        });
+
+        toast('Thanks for your review!');
+        nav();
+
+    }catch(x){
+        toast(x.message);
+    }
+}
+
+
+/* =========================
+   DASHBOARD
+========================= */
+
+R.dash=async()=>{
+
+    if(!me){
+        location.hash='#/login';
+        return'';
+    }
+
+    const os=await api('/orders');
+
+    if(me.role==='buyer'){
+
+        return`
+        <div class="wrap">
+
+            <h2>My orders</h2>
+
+            <div class="box">
+                ${ordersTable(os,false)}
+            </div>
+
+            <a class="btn" href="#/market">Browse marketplace</a>
+
+        </div>
+        `;
+    }
+
+    const [s,ps]=await Promise.all([
+        api('/stats'),
+        api('/my/products')
+    ]);
+
+    const x=editing||{};
+
+    return`
+    <div class="wrap">
+
+        <h2>Welcome, ${e(me.name)} ðŸŒ¾</h2>
+
+        <div class="three">
+
+            ${[
+                ['Products',s.products],
+                ['Stock (units)',s.stock],
+                ['Pending',s.pending],
+                ['Accepted',s.accepted],
+                ['Completed',s.completed],
+                ['Total sales','â‚¹'+s.sales]
+            ].map(([a,b])=>`
+                <div class="box">
+                    <div class="muted">${a}</div>
+                    <div class="stat">${b}</div>
+                </div>
+            `).join('')}
+
+        </div>
+
+        <div class="box">
+
+            <h3>${x.id?'Edit':'Add'} product</h3>
+
+            <form id="pf">
+
+                <div class="cols">
+
+                    <div>
+                        <label>Name</label>
+                        <input name="name" value="${e(x.name)}" required>
+                    </div>
+
+                    <div>
+                        <label>Category</label>
+                        <select name="category">
+                            ${CATS.map(c=>`
+                                <option ${c==x.category?'selected':''}>${c}</option>
+                            `).join('')}
+                        </select>
+                    </div>
+
+                    <div>
+                        <label>Quantity</label>
+                        <input name="qty" type="number" step="any" min="0" value="${x.qty??''}" required>
+                    </div>
+
+                    <div>
+                        <label>Unit</label>
+                        <input name="unit" value="${e(x.unit||'kg')}" required>
+                    </div>
+
+                    <div>
+                        <label>Price per unit â‚¹</label>
+                        <input name="price" type="number" step="any" min="0.01" value="${x.price??''}" required>
+                    </div>
+
+                    <div>
+                        <label>Photo</label>
+                        <input type="file" id="ph" accept="image/*">
+                    </div>
+
+                </div>
+
+                <label>Description</label>
+                <textarea name="description" rows="2" id="desc">${e(x.description)}</textarea>
+
+                <div class="row" style="justify-content:flex-start">
+
+                    <button class="btn">${x.id?'Save':'Add product'}</button>
+
+                    <button type="button" class="btn alt" onclick="aiDesc()">
+                        âœ¨ AI description
+                    </button>
+
+                    ${x.id
+                        ?'<button type="button" class="btn alt" onclick="editing=null;nav()">Cancel</button>'
+                        :''
+                    }
+
+                </div>
+
+            </form>
+
+        </div>
+
+        <div class="box">
+
+            <h3>My products</h3>
+
+            <table>
+
+                ${ps.map(p=>`
+                    <tr>
+                        <td>${EM[p.category]||''} ${e(p.name)}</td>
+                        <td>${p.qty} ${e(p.unit)}</td>
+                        <td>â‚¹${p.price}</td>
+                        <td>
+                            ${p.available
+                                ?'<span class="tag">Listed</span>'
+                                :'<span class="tag no">Hidden</span>'
+                            }
+                        </td>
+                        <td>
+                            <button class="btn alt sm" onclick="togg(${p.id},${p.available?0:1})">
+                                ${p.available?'Hide':'Show'}
+                            </button>
+
+                            <button class="btn alt sm" onclick="edit(${p.id})">Edit</button>
+
+                            <button class="btn red sm" onclick="del(${p.id})">Delete</button>
+                        </td>
+                    </tr>
+                `).join('')||'<tr><td class="muted">No products yet</td></tr>'}
+
+            </table>
+
+        </div>
+
+        <div class="box">
+
+            <h3>Incoming orders</h3>
+            ${ordersTable(os,true)}
+
+        </div>
+
+    </div>
+    `;
+};
+
+R.dash.after=()=>{
+
+    window._ps=null;
+
+    if(me?.role!=='farmer')return;
+
+    api('/my/products').then(p=>window._ps=p);
+
+    sub('#pf',async(d,f)=>{
+
+        const file=$('#ph').files[0];
+
+        d.image=file
+            ?await shrink(file)
+            :editing?.image||'';
+
+        if(editing?.id){
+            await api('/products/'+editing.id,'PUT',d);
+            editing=null;
+        }else{
+            await api('/products','POST',d);
+        }
+
+        toast('Saved');
+        nav();
+
+    });
+};
+
+
+/* =========================
+   IMAGE COMPRESSION
+========================= */
+
+const shrink=f=>new Promise(ok=>{
+
+    const i=new Image();
+
+    i.onload=()=>{
+        const k=Math.min(1,600/i.width);
+        const c=document.createElement('canvas');
+
+        c.width=i.width*k;
+        c.height=i.height*k;
+
+        c.getContext('2d').drawImage(i,0,0,c.width,c.height);
+
+        ok(c.toDataURL('image/jpeg',.7));
+    };
+
+    i.src=URL.createObjectURL(f);
+
+});
+
+
+const togg=async(id,a)=>{
+
+    try{
+        await api('/products/'+id,'PUT',{available:!!a});
+        nav();
+    }catch(x){
+        toast(x.message);
+    }
+
+};
+
+const del=async id=>{
+
+    if(confirm('Delete this product?')){
+
+        try{
+            await api('/products/'+id,'DELETE');
+            nav();
+        }catch(x){
+            toast(x.message);
+        }
+
+    }
+
+};
+
+const edit=id=>{
+    editing=window._ps.find(p=>p.id==id);
+    nav();
+    scrollTo(0,0);
+};
+
+
+/* =========================
+   AI PRODUCT DESCRIPTION
+========================= */
+
+async function aiDesc(){
+
+    const n=$('[name=name]').value;
+
+    if(!n)
+        return toast('Enter a product name first');
+
+    toast('Writing...');
+
+    try{
+
+        $('#desc').value=(
+            await api('/ai','POST',{
+                mode:'describe',
+                text:`${n}, category ${$('[name=category]').value}`
+            })
+        ).reply;
+
+    }catch(x){
+        toast(x.message);
+    }
+
+}
+
+
+/* =========================
+   PROFILE
+========================= */
+
+R.profile=async()=>{
+
+    if(!me){
+        location.hash='#/login';
+        return'';
+    }
+
+    return`
+    <div class="box form">
+
+        <h2>My profile (${me.role})</h2>
+
+        <form id="f">
+
+            <label>Name</label>
+            <input name="name" value="${e(me.name)}" required>
+
+            <label>Phone</label>
+            <input name="phone" value="${e(me.phone)}" pattern="\\d{10}" required>
+
+            <div class="cols">
+
+                <div>
+                    <label>Village</label>
+                    <input name="village" value="${e(me.village)}">
+                </div>
+
+                <div>
+                    <label>District</label>
+                    <input name="district" value="${e(me.district)}">
+                </div>
+
+                <div>
+                    <label>Latitude</label>
+                    <input name="lat" step="any" value="${me.lat??loc()?.lat??''}">
+                </div>
+
+                <div>
+                    <label>Longitude</label>
+                    <input name="lng" step="any" value="${me.lng??loc()?.lng??''}">
+                </div>
+
+            </div>
+
+            <label>Delivery radius (km)</label>
+            <input name="radius" type="number" min="1" value="${me.radius||25}">
+
+            ${geoBtn}
+
+            <button class="btn" style="width:100%;margin-top:10px">
+                Save
+            </button>
+
+        </form>
+
+    </div>
+    `;
+};
+
+R.profile.after=()=>sub('#f',async d=>{
+
+    me=await api('/me','PUT',d);
+
+    if(d.lat&&d.lng){
+        localStorage.loc=JSON.stringify({
+            lat:+d.lat,
+            lng:+d.lng
+        });
+    }
+
+    renderNav();
+    toast('Profile saved');
+
+});
+
+
+/* =========================
+   FARMER MAP
+========================= */
+
+R.map=async()=>`
+<div class="wrap">
+
+    <h2>Nearby farmers</h2>
+
+    <div class="row" style="justify-content:flex-start">
+
+        <label>Radius km</label>
+
+        <input id="rad" type="number"
+        value=${myLoc()&&me?.radius||50}
+        min="1" style="width:90px">
+
+        <button class="btn alt sm"
+        onclick="getGeo().then(()=>nav()).catch(x=>toast(x.message))">
+            ðŸ“ Use my location
+        </button>
+
+    </div>
+
+    <p class="muted" id="mi"></p>
+
+    <div id="map"></div>
+
+    <div class="grid" id="fl" style="margin-top:16px"></div>
+
+</div>
+`;
+
+R.map.after=async()=>{
+
+    const l=myLoc();
+    const r=+$('#rad').value||50;
+
+    const qs=l&&$('#rad').value
+        ?`?lat=${l.lat}&lng=${l.lng}&radius=${r}`
+        :'';
+
+    $('#rad').onchange=()=>nav();
+
+    const fs=await api('/farmers'+qs);
+
+    const m=L.map('map').setView(
+        l?[l.lat,l.lng]:[15.3173,75.7139],
+        l?10:7
+    );
+
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{
+        attribution:'Â© OpenStreetMap'
+    }).addTo(m);
+
+    if(l){
+
+        L.circleMarker([l.lat,l.lng],{color:'#2563eb'})
+            .addTo(m)
+            .bindPopup('You are here');
+
+        L.circle([l.lat,l.lng],{
+            radius:r*1000,
+            color:'#2f6b3a',
+            fillOpacity:.05
+        }).addTo(m);
+
+    }
+
+    fs.forEach(f=>{
+
+        L.circle([f.lat,f.lng],{
+            radius:f.radius*1000,
+            color:'#8a6a3b',
+            fillOpacity:.04,
+            weight:1
+        }).addTo(m);
+
+        L.marker([f.lat,f.lng])
+            .addTo(m)
+            .bindPopup(`
+                <b>${e(f.name)}</b><br>
+                ${e(f.village)}, ${e(f.district)}<br>
+                ${f.listings} active listing(s)
+                ${f.demo?'<br><i>demo location</i>':''}
+                <br>â­ ${f.ratingCount?f.ratingAvg:'new'}
+                Â· delivers ${f.radius} km
+                ${f.distance!=null?`<br>~${f.distance} km (straight line)`:''}
+                <br><a href="#/farmer/${f.id}">View farm</a>
+            `);
+
+    });
+
+    $('#fl').innerHTML=fs.map(f=>`
+        <a class="card" href="#/farmer/${f.id}">
+
+            <div class="pad">
+
+                <b>${e(f.name)}</b>
+
+                <div class="muted">
+                    ${e(f.village)}, ${e(f.district)}
+                    ${f.demo?' Â· demo location':''}
+                </div>
+
+                <div class="muted">
+                    â­ ${f.ratingCount?f.ratingAvg:'new'}
+                    Â· ${f.listings} listing(s)
+                    ${f.distance!=null?` Â· ${f.distance} km`:''}
+                </div>
+
+            </div>
+
+        </a>
+    `).join('');
+
+    $('#mi').textContent=fs.length
+        ?`${fs.length} farmer(s) with saved locations${l?'':'. Share your location to see distances'}.`
+        :'No farmers with saved locations in this area yet.';
+
+};
+
+
+/* =========================
+   AI ASSISTANT
+========================= */
+
+R.ai=async()=>{
+
+    if(!me){
+        location.hash='#/login';
+        return'';
+    }
+
+    return`
+    <div class="wrap" style="max-width:760px">
+
+        <h2>ðŸ¤– AI Farm Assistant</h2>
+
+        <div class="row" style="justify-content:flex-start">
+
+            <select id="mode" style="width:auto">
+
+                <option value="chat">Ask a question</option>
+                <option value="describe">Product description</option>
+                <option value="to_kn">English â†’ Kannada</option>
+                <option value="to_en">Kannada â†’ English</option>
+
+            </select>
+
+        </div>
+
+        <div class="chat" id="ch">
+
+            <div class="msg bot">
+                Hi! Ask about listing products or farming basics.
+                I may be wrong, so double-check important decisions with a local agriculture officer.
+            </div>
+
+        </div>
+
+        <form id="f" class="row">
+
+            <input name="text" placeholder="Type here..."
+            style="flex:1;margin:0" required>
+
+            <button class="btn">Send</button>
+
+        </form>
+
+    </div>
+    `;
+};
+
+R.ai.after=()=>sub('#f',async(d,f)=>{
+
+    const ch=$('#ch');
+
+    ch.innerHTML+=`<div class="msg me">${e(d.text)}</div>`;
+
+    f.reset();
+    ch.scrollTop=1e9;
+
+    let t;
+
+    try{
+
+        t=(
+            await api('/ai','POST',{
+                mode:$('#mode').value,
+                text:d.text
+            })
+        ).reply;
+
+    }catch(x){
+        t='âš ï¸ '+x.message;
+    }
+
+    ch.innerHTML+=`<div class="msg bot">${e(t)}</div>`;
+
+       ch.scrollTop=1e9;
+
+});
+
+/* =========================
+   APP ROUTER
+========================= */
+
+async function nav(){
+
+    const h=location.hash.replace(/^#\/?/,'').split('/');
+    const k=h[0]||'home';
+    const a=h[1];
+
+    if(tok&&!me){
+
+        try{
+            me=await api('/me');
+        }catch{
+            tok=null;
+        }
+
+    }
+
+    renderNav();
+
+    const fn=R[k]||R.home;
+
+    try{
+
+        $('#app').innerHTML=await fn(a);
+
+        if(fn.after)
+            fn.after(a);
+
+    }catch(x){
+
+        $('#app').innerHTML=`
+            <div class="wrap">
+                <div class="box">
+                    âš ï¸ ${e(x.message)}
+                </div>
+            </div>
+        `;
+
+    }
+
+    scrollTo(0,0);
+
+}
+
+/* =========================
+   UPDATED FARMER & BUYER PORTALS
+========================= */
+
+// Updated navigation
+renderNav = function(){
+
+    const n = cart().length;
+
+    $('#nav').innerHTML = `
+        <a class="logo" href="#/">ðŸŒ± FarmConnect</a>
+
+        ${me ? `
+            <a href="#/market">Marketplace</a>
+            <a href="#/map">Map</a>
+            <a href="#/ai">AI Assistant</a>
+
+            ${me.role==='farmer'
+                ? `<a href="#/dash">Dashboard</a>`
+                : `<a href="#/dash">My Orders</a>
+                   <a href="#/cart">Cart (${n})</a>`
+            }
+
+            <a href="#/profile">${e(me.name.split(' ')[0])}</a>
+            <a href="#/" onclick="logout()">Logout</a>
+
+        ` : `
+            <a href="#/market">Marketplace</a>
+            <a href="#/map">Map</a>
+
+            <a class="btn alt sm" href="#/login">Login</a>
+
+            <a class="btn sm" href="#/register/farmer">
+                Join as Farmer
+            </a>
+
+            <a class="btn sm" href="#/register/buyer">
+                Join as Buyer
+            </a>
+        `}
+    `;
+};
+
+
+// Updated login page
+R.login = async role => {
+
+    // Main login selection page
+    if(role !== 'farmer' && role !== 'buyer'){
+
+        return `
+        <div class="portal-wrap">
+
+            <div class="portal-heading">
+                <h1>Welcome to FarmConnect ðŸŒ¾</h1>
+                <p class="muted">
+                    Connecting farmers directly with buyers.
+                    Choose your portal to continue.
+                </p>
+            </div>
+
+            <div class="portal-grid">
+
+                <div class="portal-card">
+
+                    <div class="portal-icon">ðŸ‘¨â€ðŸŒ¾</div>
+
+                    <h2>Farmer Portal</h2>
+
+                    <p>
+                        Sell your farm products directly to buyers.
+                        Manage your products, track orders and grow
+                        your farming business.
+                    </p>
+
+                    <a class="btn" href="#/login/farmer">
+                        Farmer Login
+                    </a>
+
+                    <a class="portal-register"
+                       href="#/register/farmer">
+                        New farmer? Create an account
+                    </a>
+
+                </div>
+
+                <div class="portal-card">
+
+                    <div class="portal-icon">ðŸ›’</div>
+
+                    <h2>Buyer Portal</h2>
+
+                    <p>
+                        Discover fresh products from nearby farms.
+                        Compare prices, place orders and buy directly
+                        from farmers.
+                    </p>
+
+                    <a class="btn" href="#/login/buyer">
+                        Buyer Login
+                    </a>
+
+                    <a class="portal-register"
+                       href="#/register/buyer">
+                        New buyer? Create an account
+                    </a>
+
+                </div>
+
+            </div>
+
+            <p class="muted" style="text-align:center;margin-top:25px">
+                Supporting local farmers. Bringing fresh food closer.
+            </p>
+
+        </div>
+        `;
+    }
+
+    // Individual login form
+    return `
+    <div class="box form">
+
+        <h2>
+            ${role==='farmer'
+                ? 'ðŸ‘¨â€ðŸŒ¾ Farmer Login'
+                : 'ðŸ›’ Buyer Login'}
+        </h2>
+
+        <p class="muted">
+            Login to your ${role} account.
+        </p>
+
+        <form id="f">
+
+            <label>Email</label>
+            <input name="email" type="email" required>
+
+            <label>Password</label>
+            <input name="password" type="password" required>
+
+            <button class="btn" style="width:100%">
+                Login as ${role==='farmer'?'Farmer':'Buyer'}
+            </button>
+
+        </form>
+
+        <p class="muted">
+            New to FarmConnect?
+            <a href="#/register/${role}">
+                <u>Create ${role} account</u>
+            </a>
+        </p>
+
+        <p class="muted">
+            <a href="#/login">
+                <u>â† Back to portal selection</u>
+            </a>
+        </p>
+
+    </div>
+    `;
+};
+
+
+// Login submission and role verification
+R.login.after = role => {
+
+    if(role !== 'farmer' && role !== 'buyer') return;
+
+    sub('#f', async d => {
+
+        const r = await api('/login','POST',d);
+
+        if(r.user.role !== role){
+            throw new Error(
+                `This account is registered as a ${r.user.role}. Please use the correct login.`
+            );
+        }
+
+        tok = localStorage.tok = r.token;
+        me = r.user;
+
+        renderNav();
+
+        location.hash =
+            role === 'farmer' ? '#/dash' : '#/market';
+
+    });
+
+};
+
+
+addEventListener('hashchange',nav);
+window.addEventListener('load', () => {
+    nav().catch(error => {
+        document.body.innerHTML = `
+            <h2>FarmConnect loading error</h2>
+            <pre>${error.stack || error.message}</pre>
+        `;
+    });
+});
+
+</script>
+</body>
+</html>
+
